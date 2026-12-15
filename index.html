@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>民國教育委員會：懷舊重製版（1000題完全版）</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       90年代台灣大型電玩 CRT 與高飽和漫畫視覺樣式
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #090d16;
+      background-image: radial-gradient(circle at 50% 15%, #1e1b4b 0%, #090d16 78%);
+      color: #ffffff;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .crt-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.2) 50%
+      ), linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.03),
+        rgba(0, 255, 0, 0.01),
+        rgba(0, 0, 255, 0.03)
+      );
+      background-size: 100% 3px, 6px 100%;
+    }
+
+    .arcade-stroke {
+      text-shadow:
+        -2px -2px 0 #000,
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0px  4px 0 #000;
+    }
+
+    .arcade-stroke-sm {
+      text-shadow:
+        -1.5px -1.5px 0 #000,
+         1.5px -1.5px 0 #000,
+        -1.5px  1.5px 0 #000,
+         1.5px  1.5px 0 #000;
+    }
+
+    .comic-box {
+      border: 4px solid #000000;
+      box-shadow: 6px 6px 0px #000000;
+    }
+
+    .comic-box-sm {
+      border: 3px solid #000000;
+      box-shadow: 4px 4px 0px #000000;
+    }
+
+    .arcade-btn {
+      border: 3px solid #000;
+      box-shadow: 0 5px 0 #000, inset 0 3px 0 rgba(255,255,255,0.45);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      cursor: pointer;
+    }
+
+    .arcade-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #000, inset 0 2px 0 rgba(255,255,255,0.3);
+    }
+
+    .arcade-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.65);
+    }
+
+    .arcade-round-btn {
+      border: 4px solid #000;
+      border-radius: 9999px;
+      box-shadow: 0 6px 0 #000, inset 0 5px 8px rgba(255,255,255,0.55);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      cursor: pointer;
+    }
+
+    .arcade-round-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #000, inset 0 2px 4px rgba(255,255,255,0.3);
+    }
+
+    .arcade-round-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.6);
+    }
+
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatBounce 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseCoin {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.98); }
+    }
+    .animate-coin {
+      animation: pulseCoin 1.1s infinite;
+    }
+
+    @keyframes shakeHard {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, 4px) rotate(-3deg); }
+      40% { transform: translate(8px, -4px) rotate(3deg); }
+      60% { transform: translate(-6px, -2px) rotate(-2deg); }
+      80% { transform: translate(6px, 2px) rotate(2deg); }
+    }
+    .animate-shake {
+      animation: shakeHard 0.45s ease-in-out;
+    }
+
+    @keyframes diceRoll {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(90deg) scale(1.18); }
+      50% { transform: rotate(180deg) scale(0.95); }
+      75% { transform: rotate(270deg) scale(1.18); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .animate-dice {
+      animation: diceRoll 0.28s linear infinite;
+    }
+
+    /* 16格環狀大富翁棋盤 (5欄 x 5列外圍共16格，中央3x3為擲骰控制台) */
+    .board-grid-16 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(56px, 1fr));
+      gap: 4px;
+    }
+    @media (min-width: 640px) {
+      .board-grid-16 {
+        grid-template-rows: repeat(5, minmax(72px, 1fr));
+        gap: 6px;
+      }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #facc15; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <!-- CRT 掃描線濾鏡 -->
+  <div id="crt-layer" class="crt-overlay"></div>
+
+  <!-- 頂部大型電玩狀態列 -->
+  <header class="w-full bg-gradient-to-r from-red-700 via-amber-500 to-red-700 border-b-4 border-black px-2.5 sm:px-4 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-2 z-30 shadow-lg shrink-0">
+    <div class="flex items-center gap-2">
+      <span class="bg-black text-yellow-300 text-xs font-black px-2 py-0.5 rounded border border-yellow-400">1UP</span>
+      <span class="font-black text-sm sm:text-base text-white arcade-stroke-sm tracking-wider">民國教育委員會</span>
+      <span id="header-bank-badge" class="hidden md:inline-block bg-indigo-950 text-cyan-300 text-[11px] font-black px-2.5 py-0.5 rounded-full border border-cyan-400">
+        題庫總數：1,000 題 (民國元年~115年)
+      </span>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button id="btn-install-pwa" onclick="triggerPWAInstall()" class="hidden arcade-btn bg-emerald-400 text-black text-xs font-black px-2.5 py-1 rounded-lg">
+        📲 安裝
+      </button>
+      <button onclick="openRecordsModal()" class="arcade-btn bg-yellow-300 text-black text-xs font-black px-2.5 py-1 rounded-lg">
+        🏆 獎狀榜
+      </button>
+      <button id="btn-sound-toggle" onclick="toggleSound()" class="arcade-btn bg-sky-400 text-black text-xs font-black px-2.5 py-1 rounded-lg">
+        🔊 音效
+      </button>
+      <button onclick="toggleCRT()" class="hidden sm:inline-block arcade-btn bg-purple-400 text-black text-xs font-black px-2.5 py-1 rounded-lg">
+        📺 CRT
+      </button>
+    </div>
+  </header>
+
+  <!-- 主遊戲容器 -->
+  <main id="app-container" class="flex-1 w-full max-w-4xl mx-auto p-2 sm:p-3 flex flex-col justify-between">
+
+    <!-- ======================================================================
+         畫面 1：投幣標題與模式／角色選擇畫面 (#screen-title)
+         ====================================================================== -->
+    <section id="screen-title" class="my-auto space-y-3 sm:space-y-4">
+      <!-- 街機主標題看板 -->
+      <div class="bg-gradient-to-b from-indigo-900 via-blue-900 to-slate-900 rounded-2xl p-3.5 sm:p-5 comic-box border-yellow-400 text-center relative overflow-hidden">
+        <div class="inline-block bg-yellow-300 text-black font-black text-[11px] sm:text-xs px-3 py-0.5 rounded-full border-2 border-black mb-1.5">
+          🕹️ 1993 台灣經典大型街機・民國元年(1912)～民國115年(2026) 1,000題完全版
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-yellow-300 arcade-stroke tracking-wider leading-tight">
+          民國教育委員會
+        </h1>
+        <p class="text-xs sm:text-sm font-bold text-cyan-200 mt-1">
+          踩格子抽分類考題 ➔ 累積階段積分達標 ➔ 參加【升學考／升職考】連過 6 關！
+        </p>
+      </div>
+
+      <!-- 選擇遊戲模式 -->
+      <div class="bg-slate-900/95 rounded-2xl p-3 sm:p-4 comic-box space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm sm:text-base font-black text-yellow-300 arcade-stroke-sm">① 選擇挑戰路線（各含 500 題專屬分類題庫）</h2>
+          <span class="text-[11px] font-black text-emerald-300">6 階段晉級制</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- 教育模式 -->
+          <div id="mode-card-edu" onclick="selectMode('edu')" class="cursor-pointer rounded-xl p-3 border-4 border-yellow-400 bg-gradient-to-br from-blue-900 to-indigo-950 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-lg sm:text-xl font-black text-yellow-300 arcade-stroke-sm">🎓 民國教育委員會模式</span>
+              <span class="bg-yellow-300 text-black text-[10px] font-black px-2 py-0.5 rounded border border-black">學生升學路線</span>
+            </div>
+            <p class="text-xs text-slate-200 font-bold mt-1">
+              小學畢業 ➔ 國中聯考 ➔ 高中聯考 ➔ 大學聯考 ➔ 碩士口試 ➔ 博士資格考
+            </p>
+            <div class="mt-1.5 flex flex-wrap gap-1 text-[10px] font-black">
+              <span class="bg-indigo-700 px-1.5 py-0.5 rounded">國語文學</span>
+              <span class="bg-emerald-700 px-1.5 py-0.5 rounded">歷史地理</span>
+              <span class="bg-blue-700 px-1.5 py-0.5 rounded">自然數理</span>
+              <span class="bg-pink-700 px-1.5 py-0.5 rounded">健康兩性</span>
+              <span class="bg-purple-700 px-1.5 py-0.5 rounded">影視流行</span>
+              <span class="bg-cyan-700 px-1.5 py-0.5 rounded">時事常識</span>
+            </div>
+          </div>
+
+          <!-- 買賣模式 -->
+          <div id="mode-card-biz" onclick="selectMode('biz')" class="cursor-pointer rounded-xl p-3 border-4 border-slate-600 opacity-85 bg-gradient-to-br from-amber-900 to-slate-900 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-lg sm:text-xl font-black text-amber-300 arcade-stroke-sm">💼 買賣能力模式</span>
+              <span class="bg-amber-300 text-black text-[10px] font-black px-2 py-0.5 rounded border border-black">職場商戰路線</span>
+            </div>
+            <p class="text-xs text-slate-200 font-bold mt-1">
+              試用轉正 ➔ 資深專員 ➔ 部門經理 ➔ 營運總監 ➔ 集團副總 ➔ 商業大亨
+            </p>
+            <div class="mt-1.5 flex flex-wrap gap-1 text-[10px] font-black">
+              <span class="bg-orange-700 px-1.5 py-0.5 rounded">商戰談判</span>
+              <span class="bg-emerald-700 px-1.5 py-0.5 rounded">理財投資</span>
+              <span class="bg-blue-700 px-1.5 py-0.5 rounded">職場潛規則</span>
+              <span class="bg-indigo-700 px-1.5 py-0.5 rounded">法規稅務</span>
+              <span class="bg-cyan-700 px-1.5 py-0.5 rounded">科技趨勢</span>
+              <span class="bg-pink-700 px-1.5 py-0.5 rounded">民生消費</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 選擇參賽角色 -->
+      <div class="bg-slate-900/95 rounded-2xl p-3 sm:p-4 comic-box space-y-2.5">
+        <h2 class="text-sm sm:text-base font-black text-cyan-300 arcade-stroke-sm">② 選擇參賽選手（具備不同初始天賦與道具）</h2>
+        <div id="character-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
+      <!-- 投幣開始按鈕 -->
+      <div class="text-center pt-1">
+        <button onclick="insertCoinAndStart()" class="arcade-btn w-full sm:w-auto bg-gradient-to-r from-red-600 via-amber-400 to-red-600 text-black font-black text-xl sm:text-2xl px-10 py-3.5 rounded-2xl animate-coin">
+          🪙 INSERT COIN・投幣開始挑戰！
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         畫面 2：大富翁棋盤與狀態 HUD 主畫面 (#screen-game)
+         ====================================================================== -->
+    <section id="screen-game" class="hidden flex-1 flex flex-col justify-between gap-2">
+      <!-- 頂部玩家狀態與階段積分進度條 -->
+      <div class="bg-slate-900/95 rounded-2xl p-2 sm:p-3 comic-box-sm border-yellow-400 space-y-1.5 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <!-- 左側頭像與階級 -->
+          <div class="flex items-center gap-2">
+            <div id="hud-avatar-face" class="w-10 h-10 sm:w-11 sm:h-11 bg-yellow-300 rounded-xl border-2 border-black flex items-center justify-center text-2xl sm:text-3xl shrink-0">
+              👦
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="hud-player-name" class="font-black text-sm sm:text-base text-white">熱血阿明</span>
+                <span id="hud-rank-badge" class="bg-pink-600 text-white text-[11px] font-black px-2 py-0.5 rounded border border-black">第1階段：國小</span>
+                <span id="hud-combo-badge" class="hidden bg-amber-400 text-black text-[10px] font-black px-1.5 py-0.5 rounded border border-black">🔥 2連勝</span>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] text-cyan-300 font-bold mt-0.5">
+                <span id="hud-mood-badge">狀態：幹勁十足</span>
+                <span>•</span>
+                <span id="hud-bank-counter">剩餘題數：1,000 題</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側愛心與總積分 -->
+          <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+            <div class="text-right">
+              <div class="text-[10px] text-slate-400 font-bold">體力愛心</div>
+              <div id="hud-hearts" class="text-sm sm:text-base tracking-tighter">❤️❤️❤️❤️❤️</div>
+            </div>
+            <div class="bg-black/70 px-2.5 py-1 rounded-xl border-2 border-yellow-400 text-right">
+              <div class="text-[10px] text-yellow-300 font-bold">累計總分</div>
+              <div id="hud-total-score" class="text-sm sm:text-lg font-black text-emerald-300 leading-none">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 階段積分門檻進度條 -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[11px] sm:text-xs font-black">
+            <span id="hud-stage-goal-label" class="text-yellow-300">🎯 國小升學考門檻（小學畢業考）：0 / 300 分</span>
+            <span id="hud-stage-exam-info" class="text-cyan-300">及格標準：3 題答對 2 題</span>
+          </div>
+          <div class="w-full h-3.5 bg-black rounded-full border-2 border-slate-600 overflow-hidden relative">
+            <div id="hud-stage-bar" class="h-full bg-gradient-to-r from-emerald-500 via-yellow-400 to-red-500 transition-all duration-300" style="width: 0%;"></div>
+            <span id="hud-stage-pct" class="absolute inset-0 flex items-center justify-center text-[10px] font-black text-white arcade-stroke-sm">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 16格環狀大富翁棋盤 (中央3x3放置擲骰大按鈕與遙控骰子) -->
+      <div id="game-board" class="board-grid-16 w-full my-auto"></div>
+
+      <!-- 底部事件紀錄條 & 隨身道具列 -->
+      <div class="bg-slate-900/95 rounded-2xl p-2 comic-box-sm border-slate-600 space-y-1.5 shrink-0">
+        <div id="event-ticker" class="bg-black/75 text-yellow-200 text-xs font-black px-3 py-1 rounded-lg border border-yellow-400/40 truncate">
+          📢 歡迎來到民國教育委員會！點擊棋盤中央【擲骰前進】開始累積積分！
+        </div>
+
+        <div class="grid grid-cols-4 gap-1.5">
+          <button id="item-fifty" onclick="useBoardItem('fifty')" class="arcade-btn bg-amber-300 text-black py-1.5 px-1 rounded-xl flex flex-col items-center justify-center">
+            <span class="text-xs sm:text-sm font-black">✂️ 50/50</span>
+            <span id="count-fifty" class="text-[10px] font-black bg-black text-amber-300 px-1.5 rounded">x2</span>
+          </button>
+
+          <button id="item-cheat" onclick="useBoardItem('cheat')" class="arcade-btn bg-cyan-400 text-black py-1.5 px-1 rounded-xl flex flex-col items-center justify-center">
+            <span class="text-xs sm:text-sm font-black">📜 學霸小抄</span>
+            <span id="count-cheat" class="text-[10px] font-black bg-black text-cyan-300 px-1.5 rounded">x2</span>
+          </button>
+
+          <button id="item-remote" onclick="useBoardItem('remote')" class="arcade-btn bg-purple-400 text-black py-1.5 px-1 rounded-xl flex flex-col items-center justify-center">
+            <span class="text-xs sm:text-sm font-black">🎛️ 遙控骰子</span>
+            <span id="count-remote" class="text-[10px] font-black bg-black text-purple-300 px-1.5 rounded">x2</span>
+          </button>
+
+          <button id="item-snack" onclick="useBoardItem('snack')" class="arcade-btn bg-pink-400 text-black py-1.5 px-1 rounded-xl flex flex-col items-center justify-center">
+            <span class="text-xs sm:text-sm font-black"><span id="item-snack-icon">🍗</span> <span id="item-snack-name">補血雞排</span></span>
+            <span id="count-snack" class="text-[10px] font-black bg-black text-pink-300 px-1.5 rounded">x1</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         畫面 3：結算證書與破關頒獎畫面 (#screen-gameover)
+         ====================================================================== -->
+    <section id="screen-gameover" class="hidden my-auto">
+      <div class="bg-gradient-to-b from-amber-100 via-yellow-50 to-amber-200 text-slate-900 rounded-2xl p-4 sm:p-6 comic-box border-red-700 text-center space-y-3 relative">
+        <div id="cert-badge" class="inline-block bg-red-700 text-yellow-300 font-black text-xs px-3 py-1 rounded-full border-2 border-black">
+          ★ 全破榮耀 • 民國教育委員會最高認證 ★
+        </div>
+
+        <h2 id="cert-title" class="text-2xl sm:text-4xl font-black text-red-700 tracking-wider">
+          教育委員會榮譽博士證書
+        </h2>
+
+        <div class="bg-white/90 rounded-xl p-3 sm:p-4 border-3 border-slate-800 space-y-2 text-left text-xs sm:text-sm font-bold">
+          <div class="flex justify-between border-b border-slate-300 pb-1">
+            <span class="text-slate-600">受獎選手：</span>
+            <span id="cert-player" class="font-black text-base">👦 熱血阿明</span>
+          </div>
+          <div class="flex justify-between border-b border-slate-300 pb-1">
+            <span class="text-slate-600">最終認證階級：</span>
+            <span id="cert-rank" class="font-black text-indigo-800">第 6 階段・博士</span>
+          </div>
+          <div class="flex justify-between border-b border-slate-300 pb-1">
+            <span class="text-slate-600">1000題庫答題戰績：</span>
+            <span id="cert-accuracy" class="font-black text-emerald-700">答對 25 / 28 題 (89%)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">最終累計總積分：</span>
+            <span id="cert-score" class="font-black text-red-600 text-base">5,420 分</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-amber-300/70 p-3 rounded-xl border-2 border-black">
+          <p id="cert-comment" class="text-xs sm:text-sm font-black text-slate-900 text-left pr-2">
+            博古通今！從民國元年到民國115年無所不知的傳奇大師！
+          </p>
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-4 border-red-700 flex flex-col items-center justify-center shrink-0 rotate-12 bg-red-50">
+            <span class="text-[9px] font-black text-red-700">評等</span>
+            <span id="cert-grade-stamp" class="text-2xl sm:text-3xl font-black text-red-700 leading-none">S</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="shareCertificate()" class="arcade-btn bg-emerald-500 text-white font-black py-3 rounded-xl arcade-stroke-sm text-sm">
+            📋 複製戰績炫耀
+          </button>
+          <button onclick="resetToTitle()" class="arcade-btn bg-red-600 text-yellow-300 font-black py-3 rounded-xl arcade-stroke-sm text-sm">
+            🪙 再投幣玩一局
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       彈出視窗 1：分類問答 & 升學考／升職考 專屬考場視窗（單屏零捲動 Zero-Scroll 優化版）
+       ======================================================================== -->
+  <div id="modal-quiz" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-1.5 sm:p-3 overflow-hidden">
+    <div id="quiz-box" class="w-full max-w-3xl max-h-[94dvh] bg-gradient-to-b from-indigo-950 to-slate-900 rounded-2xl p-2.5 sm:p-4 comic-box border-yellow-400 flex flex-col justify-between gap-1.5 sm:gap-2.5 overflow-hidden">
+      
+      <!-- 升學考／升職考專屬緊湊橫幅 (一般題目隱藏) -->
+      <div id="exam-banner" class="hidden bg-gradient-to-r from-red-600 via-amber-500 to-red-600 text-black font-black text-[11px] sm:text-xs px-2.5 py-1 rounded-lg border-2 border-black flex items-center justify-between shrink-0">
+        <span id="exam-banner-title">🎓 【小學畢業考】考場進行中！</span>
+        <span id="exam-banner-progress" class="bg-black text-yellow-300 px-2 py-0.5 rounded">第 1/3 題 (已對 0 / 需 2 題)</span>
+      </div>
+
+      <!-- 頂部單行緊湊狀態列：學科分類 + 年代標籤 + 道具快捷鈕 + 15秒倒數條 -->
+      <div class="flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
+        <div class="flex items-center gap-1 min-w-0 shrink-0">
+          <span id="quiz-category" class="bg-pink-600 text-white font-black text-[11px] sm:text-xs px-2 py-0.5 rounded-md border-2 border-black whitespace-nowrap">
+            📚 國語文學
+          </span>
+          <span id="quiz-era" class="bg-amber-300 text-black font-black text-[10px] sm:text-xs px-1.5 py-0.5 rounded-md border-2 border-black whitespace-nowrap">
+            [民國88年]
+          </span>
+        </div>
+
+        <!-- 考場道具快捷按鈕 -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-quiz-fifty" onclick="useQuizFifty()" class="arcade-btn bg-amber-300 text-black text-[10px] sm:text-xs font-black px-2 py-0.5 sm:py-1 rounded-md whitespace-nowrap">
+            ✂️ 50/50 (x2)
+          </button>
+          <button id="btn-quiz-cheat" onclick="useQuizCheat()" class="arcade-btn bg-cyan-400 text-black text-[10px] sm:text-xs font-black px-2 py-0.5 sm:py-1 rounded-md whitespace-nowrap">
+            📜 小抄 (x2)
+          </button>
+        </div>
+
+        <!-- 高對比 15 秒倒數進度條 -->
+        <div class="flex items-center gap-1.5 flex-1 min-w-[74px] max-w-[165px]">
+          <div class="flex-1 h-3.5 sm:h-4 bg-black rounded-full border-2 border-yellow-400 overflow-hidden">
+            <div id="quiz-timer-bar" class="h-full bg-gradient-to-r from-red-500 via-yellow-400 to-green-400 transition-all duration-100" style="width: 100%;"></div>
+          </div>
+          <span id="quiz-timer-text" class="text-xs sm:text-sm font-black text-yellow-300 w-5 text-right shrink-0">15</span>
+        </div>
+      </div>
+
+      <!-- 核心題目區與圍觀路人提示：桌面版左右並排、手機版緊密嵌合於題目正下方、選項正上方 -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-1.5 sm:gap-2.5 items-stretch shrink min-h-0">
+        <!-- 題目文字框（桌面版佔 8 欄） -->
+        <div class="md:col-span-8 bg-white text-slate-950 rounded-xl p-2.5 sm:p-3.5 border-3 sm:border-4 border-black shadow-inner flex items-center min-h-[64px] sm:min-h-[92px]">
+          <p id="quiz-question-text" class="text-sm sm:text-lg font-black leading-snug line-clamp-4 sm:line-clamp-none">
+            題目載入中...
+          </p>
+        </div>
+
+        <!-- 圍觀路人報明牌微卡片（桌面版佔 4 欄並排；手機版水平緊湊嵌合） -->
+        <div class="md:col-span-4 bg-slate-800/95 border-2 sm:border-3 border-cyan-400 rounded-xl px-2.5 py-1.5 sm:p-2.5 flex md:flex-col items-center md:justify-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0 md:w-full">
+            <span id="bystander-emoji" class="text-xl sm:text-2xl bg-slate-700 w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-black flex items-center justify-center shrink-0">🧔</span>
+            <div class="min-w-0">
+              <div id="bystander-name" class="text-[11px] sm:text-xs font-black text-cyan-300 truncate">熱心圍觀阿伯</div>
+              <span id="bystander-sub" class="inline-block text-[9px] sm:text-[10px] bg-cyan-950 text-cyan-200 px-1.5 rounded border border-cyan-500">機台旁報牌</span>
+            </div>
+          </div>
+          <p id="bystander-quote" class="text-[11px] sm:text-xs font-black text-yellow-200 leading-tight line-clamp-2 md:line-clamp-3 md:w-full bg-black/40 px-2 py-1 rounded-lg border border-cyan-500/30">
+            「少年仔聽我的，這題選 A 穩贏！」
+          </p>
+        </div>
+      </div>
+
+      <!-- 四大街機彩色選項按鈕：手機與桌面統一採用緊湊 2x2 網格，確保零捲動全部可視 -->
+      <div class="grid grid-cols-2 gap-1.5 sm:gap-2.5 shrink-0">
+        <button id="opt-btn-0" onclick="submitAnswer(0)" class="arcade-btn bg-red-600 hover:bg-red-500 text-white p-2 sm:p-3 rounded-xl text-left flex items-center gap-1.5 sm:gap-2.5 min-h-[48px] sm:min-h-[58px]">
+          <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-white text-red-700 text-xs sm:text-base font-black flex items-center justify-center border-2 border-black shrink-0">A</span>
+          <span id="opt-text-0" class="font-black text-xs sm:text-base leading-tight arcade-stroke-sm line-clamp-2">選項 A</span>
+        </button>
+
+        <button id="opt-btn-1" onclick="submitAnswer(1)" class="arcade-btn bg-blue-600 hover:bg-blue-500 text-white p-2 sm:p-3 rounded-xl text-left flex items-center gap-1.5 sm:gap-2.5 min-h-[48px] sm:min-h-[58px]">
+          <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-white text-blue-700 text-xs sm:text-base font-black flex items-center justify-center border-2 border-black shrink-0">B</span>
+          <span id="opt-text-1" class="font-black text-xs sm:text-base leading-tight arcade-stroke-sm line-clamp-2">選項 B</span>
+        </button>
+
+        <button id="opt-btn-2" onclick="submitAnswer(2)" class="arcade-btn bg-amber-500 hover:bg-amber-400 text-white p-2 sm:p-3 rounded-xl text-left flex items-center gap-1.5 sm:gap-2.5 min-h-[48px] sm:min-h-[58px]">
+          <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-white text-amber-700 text-xs sm:text-base font-black flex items-center justify-center border-2 border-black shrink-0">C</span>
+          <span id="opt-text-2" class="font-black text-xs sm:text-base leading-tight arcade-stroke-sm line-clamp-2">選項 C</span>
+        </button>
+
+        <button id="opt-btn-3" onclick="submitAnswer(3)" class="arcade-btn bg-emerald-600 hover:bg-emerald-500 text-white p-2 sm:p-3 rounded-xl text-left flex items-center gap-1.5 sm:gap-2.5 min-h-[48px] sm:min-h-[58px]">
+          <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-white text-emerald-700 text-xs sm:text-base font-black flex items-center justify-center border-2 border-black shrink-0">D</span>
+          <span id="opt-text-3" class="font-black text-xs sm:text-base leading-tight arcade-stroke-sm line-clamp-2">選項 D</span>
+        </button>
+      </div>
+
+      <!-- 答題結果解析條（緊湊單行，避免撐高視窗） -->
+      <div id="quiz-feedback" class="hidden rounded-xl px-2.5 py-1.5 border-2 border-black font-black text-xs sm:text-sm text-center shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       彈出視窗 2：升學考／升職考 正式通知書視窗 (#modal-exam-notice)
+       ======================================================================== -->
+  <div id="modal-exam-notice" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3">
+    <div class="w-full max-w-md bg-gradient-to-b from-amber-100 to-yellow-200 text-slate-900 rounded-2xl p-5 comic-box border-red-700 text-center space-y-3">
+      <div class="inline-block bg-red-700 text-yellow-300 font-black text-xs px-3 py-1 rounded-full border-2 border-black">
+        📜 民國教育委員會・正式准考通知書
+      </div>
+      <h3 id="exam-notice-title" class="text-2xl sm:text-3xl font-black text-red-700">
+        【小學畢業考】即將開始！
+      </h3>
+      <p id="exam-notice-desc" class="text-xs sm:text-sm font-bold text-slate-800 bg-white/80 p-3 rounded-xl border-2 border-black leading-relaxed">
+        恭喜你的階段積分已達到門檻！接下來將進行連續 3 題綜合測驗（須答對至少 2 題）。通過即可正式晉級下一階段；若未通過將扣除 200 階段積分並退回棋盤重考！
+      </p>
+      <button onclick="confirmStartExam()" class="arcade-btn w-full bg-red-600 text-yellow-300 font-black text-lg py-3 rounded-xl arcade-stroke-sm">
+        ✍️ 進入考場開始應試！
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       彈出視窗 3：遙控骰子指定點數視窗 (#modal-remote)
+       ======================================================================== -->
+  <div id="modal-remote" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-3">
+    <div class="w-full max-w-md bg-slate-900 rounded-2xl p-5 comic-box border-purple-400 text-center space-y-4">
+      <h3 class="text-xl sm:text-2xl font-black text-purple-300 arcade-stroke-sm">🎛️ 遙控骰子指定前進步數</h3>
+      <p class="text-xs sm:text-sm text-slate-200 font-bold">選擇你想前進的步數，精準踩中想刷分的分類格子！</p>
+      <div class="grid grid-cols-3 gap-2.5">
+        <button onclick="executeRemoteDice(1)" class="arcade-btn bg-yellow-300 text-black font-black py-3 rounded-xl text-lg">⚀ 1 步</button>
+        <button onclick="executeRemoteDice(2)" class="arcade-btn bg-yellow-300 text-black font-black py-3 rounded-xl text-lg">⚁ 2 步</button>
+        <button onclick="executeRemoteDice(3)" class="arcade-btn bg-yellow-300 text-black font-black py-3 rounded-xl text-lg">⚂ 3 步</button>
+        <button onclick="executeRemoteDice(4)" class="arcade-btn bg-yellow-300 text-black font-black py-3 rounded-xl text-lg">⚃ 4 步</button>
+        <button onclick="executeRemoteDice(5)" class="arcade-btn bg-yellow-300 text-black font-black py-3 rounded-xl text-lg">⚄ 5 步</button>
+        <button onclick="executeRemoteDice(6)" class="arcade-btn bg-yellow-300 text-black font-black py-3 rounded-xl text-lg">⚅ 6 步</button>
+      </div>
+      <button onclick="closeRemoteModal()" class="arcade-btn w-full bg-slate-700 text-white font-black py-2 rounded-xl text-xs">
+        取消使用
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       彈出視窗 4：街機突發小遊戲 (#modal-minigame)
+       ======================================================================== -->
+  <div id="modal-minigame" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3">
+    <div class="w-full max-w-lg bg-gradient-to-b from-red-900 to-slate-900 rounded-2xl p-5 comic-box border-yellow-400 text-center space-y-4">
+      <div class="inline-block bg-yellow-300 text-black font-black text-xs px-3 py-1 rounded-full border-2 border-black">
+        ⚠️ 街機突發危機挑戰 ⚠️
+      </div>
+      <h3 id="mg-title" class="text-2xl sm:text-3xl font-black text-yellow-300 arcade-stroke">
+        校門口不良少年攔路！
+      </h3>
+      <p id="mg-desc" class="text-sm font-bold text-white">
+        限時 5 秒內瘋狂連打按鈕，成功甩開即可賺取大量階段積分！
+      </p>
+      <div id="mg-stage" class="bg-slate-950 rounded-xl p-4 border-4 border-black min-h-[150px] flex flex-col items-center justify-center gap-3"></div>
+      <div id="mg-timer" class="text-lg font-black text-cyan-300">剩餘時間：5.0 秒</div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       彈出視窗 5：福利社 / 咖啡廳 補給站 (#modal-shop)
+       ======================================================================== -->
+  <div id="modal-shop" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-3">
+    <div class="w-full max-w-lg bg-gradient-to-b from-emerald-900 to-slate-900 rounded-2xl p-5 comic-box border-yellow-400 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="shop-title" class="text-xl sm:text-2xl font-black text-yellow-300 arcade-stroke">🏪 學校福利社補給站</h3>
+        <span class="bg-black text-yellow-300 px-2.5 py-1 rounded-lg font-black text-xs border border-yellow-400">
+          總積分：<span id="shop-current-score">0</span>
+        </span>
+      </div>
+      <p class="text-xs text-emerald-100 font-bold">老闆娘：「進來休息一下！免費幫你回復 1 顆愛心，也可以用總積分購買考試法寶喔！」</p>
+
+      <div class="space-y-2 text-xs sm:text-sm">
+        <div class="bg-slate-800 p-2.5 rounded-xl border-2 border-black flex items-center justify-between">
+          <div>
+            <div class="font-black text-pink-300">🍗 補血雞排 / 提神咖啡 (+1)</div>
+            <div class="text-xs text-slate-300">隨時立即回復 1 顆體力愛心</div>
+          </div>
+          <button onclick="buyShopItem('snack', 250)" class="arcade-btn bg-yellow-400 text-black font-black text-xs px-3 py-2 rounded-lg">250 分</button>
+        </div>
+
+        <div class="bg-slate-800 p-2.5 rounded-xl border-2 border-black flex items-center justify-between">
+          <div>
+            <div class="font-black text-amber-300">✂️ 50/50 刪去法 (+1)</div>
+            <div class="text-xs text-slate-300">升學考／升職考也可用！劃掉兩個錯誤選項</div>
+          </div>
+          <button onclick="buyShopItem('fifty', 300)" class="arcade-btn bg-yellow-400 text-black font-black text-xs px-3 py-2 rounded-lg">300 分</button>
+        </div>
+
+        <div class="bg-slate-800 p-2.5 rounded-xl border-2 border-black flex items-center justify-between">
+          <div>
+            <div class="font-black text-cyan-300">📜 學霸小抄 (+1)</div>
+            <div class="text-xs text-slate-300">直接標示出正確率最高的關鍵答案</div>
+          </div>
+          <button onclick="buyShopItem('cheat', 350)" class="arcade-btn bg-yellow-400 text-black font-black text-xs px-3 py-2 rounded-lg">350 分</button>
+        </div>
+
+        <div class="bg-slate-800 p-2.5 rounded-xl border-2 border-black flex items-center justify-between">
+          <div>
+            <div class="font-black text-purple-300">🎛️ 遙控骰子 (+1)</div>
+            <div class="text-xs text-slate-300">自由指定 1～6 步踩想要的分類格</div>
+          </div>
+          <button onclick="buyShopItem('remote', 350)" class="arcade-btn bg-yellow-400 text-black font-black text-xs px-3 py-2 rounded-lg">350 分</button>
+        </div>
+      </div>
+
+      <button onclick="closeShopModal()" class="arcade-btn w-full bg-red-600 text-white font-black py-3 rounded-xl arcade-stroke-sm">
+        離開補給站，繼續前進！
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       彈出視窗 6：獎狀圖鑑與歷史高分榜 (#modal-records)
+       ======================================================================== -->
+  <div id="modal-records" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-3">
+    <div class="w-full max-w-lg bg-slate-900 rounded-2xl p-5 comic-box border-yellow-400 space-y-4 max-h-[85dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-slate-700 pb-2">
+        <h3 class="text-lg sm:text-xl font-black text-yellow-300 arcade-stroke-sm">🏆 獎狀圖鑑 & 街機高分殿堂</h3>
+        <button onclick="closeRecordsModal()" class="arcade-btn bg-red-600 text-white text-xs font-black px-3 py-1 rounded-lg">關閉</button>
+      </div>
+
+      <div>
+        <h4 class="text-xs sm:text-sm font-black text-cyan-300 mb-2">🎖️ 雙模式 12 階學歷與職銜解鎖圖鑑</h4>
+        <div id="records-badges" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs"></div>
+      </div>
+
+      <div>
+        <h4 class="text-xs sm:text-sm font-black text-amber-300 mb-2">🕹️ 歷史街機高分榜 (TOP 5)</h4>
+        <div id="records-leaderboard" class="space-y-1.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全域訊息通知 Toast -->
+  <div id="arcade-toast" class="hidden fixed top-14 left-1/2 transform -translate-x-1/2 z-[100] bg-yellow-300 text-black font-black px-4 py-2 rounded-xl border-4 border-black shadow-2xl text-xs sm:text-sm text-center max-w-[92vw]"></div>
+
+  <script>
+    /* ==========================================================================
+       1. PWA 動態 Manifest 與安全 Service Worker 註冊
+       ========================================================================== */
+    (function setupPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#1e1b4b"/><circle cx="256" cy="256" r="200" fill="#fde047" stroke="#000" stroke-width="20"/><text x="256" y="295" font-size="180" font-weight="900" text-anchor="middle" fill="#dc2626" font-family="sans-serif">民</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
+
+        const manifestData = {
+          name: "民國教育委員會：懷舊重製版 1000題完全版",
+          short_name: "民國教育委員會",
+          description: "民國元年到民國115年1000題分類大富翁問答街機遊戲",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#090d16",
+          theme_color: "#1e1b4b",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+        const manifestEl = document.getElementById('pwa-manifest');
+        if (manifestEl) manifestEl.setAttribute('href', URL.createObjectURL(manifestBlob));
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+          const swCode = `
+            self.addEventListener('install', e => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+            self.addEventListener('fetch', e => {
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {}
+    })();
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    function triggerPWAInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+          document.getElementById('btn-install-pwa').classList.add('hidden');
+        }).catch(() => {});
+      } else {
+        showToast('💡 請點選瀏覽器選單「加到主畫面」即可安裝離線遊玩！');
+      }
+    }
+
+    /* ==========================================================================
+       2. Web Audio API 90年代大型電玩復古音效引擎 (含安全 try-catch 防護)
+       ========================================================================== */
+    class ArcadeSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        } catch (e) {}
+      }
+      playTone(freq, type, duration, delay = 0, vol = 0.14) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+      coin() {
+        this.playTone(987.77, 'square', 0.08, 0, 0.16);
+        this.playTone(1318.51, 'square', 0.32, 0.08, 0.16);
+      }
+      click() { this.playTone(620, 'square', 0.05, 0, 0.1); }
+      step() {
+        this.playTone(440, 'triangle', 0.06, 0, 0.14);
+        this.playTone(587.33, 'triangle', 0.06, 0.03, 0.12);
+      }
+      correct() {
+        this.playTone(523.25, 'square', 0.09, 0, 0.15);
+        this.playTone(659.25, 'square', 0.09, 0.08, 0.15);
+        this.playTone(783.99, 'square', 0.09, 0.16, 0.15);
+        this.playTone(1046.50, 'square', 0.25, 0.24, 0.16);
+      }
+      wrong() {
+        this.playTone(155, 'sawtooth', 0.18, 0, 0.2);
+        this.playTone(105, 'sawtooth', 0.32, 0.14, 0.22);
+      }
+      tick(urgent = false) {
+        this.playTone(urgent ? 960 : 700, 'square', 0.04, 0, urgent ? 0.13 : 0.06);
+      }
+      fanfare() {
+        const notes = [523.25, 523.25, 523.25, 659.25, 587.33, 659.25, 783.99];
+        const times = [0, 0.11, 0.22, 0.33, 0.48, 0.6, 0.74];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'square', idx === notes.length - 1 ? 0.42 : 0.1, times[idx], 0.16);
+        });
+      }
+    }
+
+    const sfx = new ArcadeSoundEngine();
+    function toggleSound() {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('btn-sound-toggle').textContent = sfx.enabled ? '🔊 音效' : '🔇 靜音';
+      if (sfx.enabled) sfx.click();
+    }
+    function toggleCRT() {
+      document.getElementById('crt-layer').classList.toggle('hidden');
+      sfx.click();
+    }
+
+    /* ==========================================================================
+       3. 全局計時器集中管理器 (徹底防範計時器重疊與殘留 Bug)
+       ========================================================================== */
+    const activeTimers = {
+      quizInterval: null,
+      minigameInterval: null,
+      moveInterval: null,
+      transitionTimeout: null
+    };
+
+    function clearAllTimers() {
+      if (activeTimers.quizInterval) {
+        clearInterval(activeTimers.quizInterval);
+        activeTimers.quizInterval = null;
+      }
+      if (activeTimers.minigameInterval) {
+        clearInterval(activeTimers.minigameInterval);
+        activeTimers.minigameInterval = null;
+      }
+      if (activeTimers.moveInterval) {
+        clearInterval(activeTimers.moveInterval);
+        activeTimers.moveInterval = null;
+      }
+      if (activeTimers.transitionTimeout) {
+        clearTimeout(activeTimers.transitionTimeout);
+        activeTimers.transitionTimeout = null;
+      }
+    }
+
+    /* ==========================================================================
+       4. 精準 1,000 題分類題庫生成引擎 (民國元年 1912 ～ 民國 115 年 2026)
+       ========================================================================== */
+    const MASTER_QUESTION_BANK = [];
+
+    (function build1000QuestionBank() {
+      let qId = 1;
+      const seenQuestions = new Set();
+
+      function pushQuestion(cat, era, q, opts, ans, diff = 1) {
+        if (MASTER_QUESTION_BANK.length >= 1000) return;
+        const cleanQ = q.trim();
+        if (seenQuestions.has(cleanQ)) return;
+        if (!Array.isArray(opts) || opts.length !== 4 || ans < 0 || ans > 3) return;
+        seenQuestions.add(cleanQ);
+        MASTER_QUESTION_BANK.push({
+          id: qId++,
+          cat,
+          era,
+          q: cleanQ,
+          opts,
+          ans,
+          diff
+        });
+      }
+
+      // 12 大分類精選原創題庫 (涵蓋教育模式 6 類 ＋ 買賣模式 6 類)
+      const CURATED_QUESTIONS = [
+        // 【國語文學】
+        ['國語文學', '民國元年', '中華民國正式成立於西元 1912 年 1 月 1 日，這一年在民國紀年上稱為什麼？', ['民國元年', '民國零年', '光緒三十八年', '大正元年'], 0, 1],
+        ['國語文學', '民國8年', '西元 1919 年（民國 8 年）爆發五四運動，提倡以白話文取代文言文，胡適在《新青年》發表的著名文章是？', ['《文學改良芻議》', '《狂人日記》', '《背影》', '《再別康橋》'], 0, 2],
+        ['國語文學', '民國經典', '成語「破釜沉舟」典故出自秦末鉅鹿之戰，主角是哪一位西楚霸王？', ['項羽', '劉邦', '韓信', '張良'], 0, 1],
+        ['國語文學', '民國經典', '唐代詩人王之渙《登鸛雀樓》：「欲窮千里目」的下一句經典名句是？', ['更上一層樓', '黃河入海流', '低頭思故鄉', '春風吹又生'], 0, 1],
+        ['國語文學', '民國經典', '成語「韋編三絕」原本是用來形容哪一位古代聖賢讀《易經》非常勤奮，連串竹簡的皮繩都斷了三次？', ['孔子', '孟子', '老子', '莊子'], 0, 2],
+        ['國語文學', '台灣文學', '台灣諺語「吃果子，拜樹頭」主要是勉勵做人應該具備哪種美德？', ['飲水思源、懂得感恩', '多吃水果有益健康', '爬樹要小心安全', '種樹可以賺大錢'], 0, 1],
+        ['國語文學', '古典名著', '《紅樓夢》中性格多愁善感、愛哭葬花的女主角是誰？', ['林黛玉', '薛寶釵', '王熙鳳', '史湘雲'], 0, 1],
+        ['國語文學', '民國115年', '西元 2026 年換算成中華民國紀年，是民國多少年？', ['民國 115 年', '民國 114 年', '民國 116 年', '民國 112 年'], 0, 1],
+
+        // 【歷史地理】
+        ['歷史地理', '民國19年', '西元 1930 年（民國 19 年）在台灣南投爆發，由莫那·魯道領導的抗日歷史事件是？', ['霧社事件', '西來庵事件', '牡丹社事件', '噍吧哖事件'], 0, 1],
+        ['歷史地理', '民國34年', '西元 1945 年（民國 34 年）第二次世界大戰結束，台灣脫離日本統治，這一天定為台灣什麼紀念日？', ['台灣光復節（10月25日）', '行憲紀念日', '青年節', '教師節'], 0, 1],
+        ['歷史地理', '民國47年', '西元 1958 年（民國 47 年）8 月 23 日在金門爆發的激烈砲戰，史稱為什麼？', ['八二三砲戰', '古寧頭戰役', '一江山戰役', '大陳島撤退'], 0, 1],
+        ['歷史地理', '民國76年', '西元 1987 年（民國 76 年）7 月 15 日，台灣正式宣布解除實施長達 38 年的哪一項法令？', ['戒嚴令', '九年國民義務教育', '耕者有其田條例', '全民健康保險法'], 0, 1],
+        ['歷史地理', '民國85年', '西元 1996 年（民國 85 年）台灣舉行史上首次總統公民直接民選，當選首任民選總統的是誰？', ['李登輝', '陳水扁', '嚴家淦', '蔣經國'], 0, 1],
+        ['歷史地理', '民國95年', '西元 2006 年（民國 95 年）6 月通車，貫穿雪山山脈連接台北與宜蘭，全長 12.9 公里的隧道是？', ['雪山隧道', '八卦山隧道', '草埔森永隧道', '自強隧道'], 0, 1],
+        ['歷史地理', '台灣地理', '台灣唯一不靠海的內陸縣市是哪一個？', ['南投縣', '嘉義縣', '苗栗縣', '彰化縣'], 0, 1],
+        ['歷史地理', '台灣地理', '台灣五嶽之首、同時也是東北亞第一高峰的山脈主峰是？', ['玉山主峰（3,952公尺）', '雪山主峰', '合歡山主峰', '阿里山大塔山'], 0, 1],
+
+        // 【自然數理】
+        ['自然數理', '民國75年', '西元 1986 年（民國 75 年）哈雷彗星回歸地球附近，請問哈雷彗星平均約多少年回歸一次？', ['約 76 年', '約 10 年', '約 100 年', '約 500 年'], 0, 2],
+        ['自然數理', '民國88年', '西元 1999 年（民國 88 年）9 月 21 日凌晨台灣發生芮氏規模 7.3 強震（集集大地震），地震震央位於哪一個縣市？', ['南投縣集集鎮', '花蓮縣秀林鄉', '嘉義縣梅山鄉', '台中市霧峰區'], 0, 1],
+        ['自然數理', '民國95年', '西元 2006 年（民國 95 年）國際天文學聯合會決議，將太陽系哪一顆星球從九大行星降級為「矮行星」？', ['冥王星', '海王星', '天王星', '水星'], 0, 1],
+        ['自然數理', '民國108年', '西元 2019 年（民國 108 年）人類史上首張「黑洞照片」公布，台灣中央研究院天文所也參與觀測，這顆黑洞位於哪個星系？', ['M87 星系中心', '仙女座星系', '獵戶座大星雲', '太陽系邊緣'], 0, 2],
+        ['自然數理', '科學常識', '在標準大氣壓下，純水在哪一個溫度時密度最大（約 1 g/cm³）？', ['攝氏 4 度（4°C）', '攝氏 0 度', '攝氏 25 度', '攝氏 100 度'], 0, 2],
+        ['自然數理', '化學基礎', '化學元素週期表中，符號「Au」代表哪一種貴重金屬？', ['黃金', '白銀', '銅', '鋁'], 0, 1],
+        ['自然數理', '數學邏輯', '質數是指大於 1 且除了 1 和本身以外沒有其他因數的自然數，請問最小的質數是？', ['2', '1', '3', '0'], 0, 1],
+
+        // 【健康兩性】
+        ['健康兩性', '民國60年', '早年台灣推動家庭計畫，家喻戶曉的宣導口號「兩個孩子恰恰好」，下一句是什麼？', ['一個孩子不嫌少', '三個孩子熱鬧好', '五個孩子福氣到', '生越多越好'], 0, 1],
+        ['健康兩性', '青春期常識', '國中《健康教育》課本裡，提到男性與女性進入青春期後，女性開始出現的生理現象稱為什麼？', ['初經（月經來潮）', '換乳牙', '長出智慧齒', '視力變好'], 0, 1],
+        ['健康兩性', '兩性健康', '人類生殖細胞中，男性的精子攜帶的性染色體可能是 X 或 Y，請問女性卵子攜帶的性染色體固定是哪一種？', ['一律為 X 染色體', '一律為 Y 染色體', '可能是 X 或 Y', '沒有性染色體'], 0, 1],
+        ['健康兩性', '校園保健', '90年代台灣國小學生每週都有一天要在學校含著一種粉紅色或透明藥水漱口 1 分鐘，目的是預防什麼？', ['預防蛀牙（含氟漱口水）', '美白牙齒', '治療喉嚨痛', '測試味覺'], 0, 1],
+        ['健康兩性', '緊急救護', '在公共場所遇到有人突然昏倒無呼吸心跳，使用「傻瓜電擊器」AED 搭配 CPR 急救時，CPR 胸部按壓速率每分鐘約幾下？', ['100 至 120 下', '20 至 30 下', '200 下以上', '50 下'], 0, 2],
+        ['健康兩性', '生理保健', '遇到同學流鼻血時，正確的急救姿勢應該是？', ['身體微向前傾並用手指捏住鼻翼加壓止血', '頭往後仰讓鼻血倒流進喉嚨', '立刻躺平並用力擤鼻涕', '倒立五分鐘'], 0, 1],
+
+        // 【影視流行】
+        ['影視流行', '民國66年', '西元 1977 年（民國 66 年）台灣電視史上收視率破紀錄的布袋戲角色「雲州大儒俠」主角是誰？', ['史艷文', '素還真', '藏鏡人', '黑白郎君'], 0, 1],
+        ['影視流行', '民國78年', '西元 1989 年（民國 78 年）由吳奇隆、蘇有朋、陳志朋組成的台灣超人氣偶像男團叫什麼名字？', ['小虎隊', '四大天王', '5566', 'F4'], 0, 1],
+        ['影視流行', '民國82年', '西元 1993 年（民國 82 年）台灣大型電玩街機界推出問答神作《民國教育委員會》，當年投幣玩一局通常要投幾元？', ['5 元或 10 元硬幣', '1 元硬幣', '50 元硬幣', '100 元紙鈔'], 0, 1],
+        ['影視流行', '民國89年', '西元 2000 年（民國 89 年）發行首張同名專輯《Jay》，以獨特 R&B 曲風開啟華語樂壇新時代的歌手是？', ['周杰倫', '王力宏', '陶喆', '林俊傑'], 0, 1],
+        ['影視流行', '民國97年', '西元 2008 年（民國 97 年）魏德聖執導的國片創下 5.3 億元全台票房奇蹟，片名是？', ['海角七號', '賽德克·巴萊', '那些年，我們一起追的女孩', '我的少女時代'], 0, 1],
+        ['影視流行', '民國113年', '西元 2024 年（民國 113 年）11 月，中華隊在世界棒球 12 強賽決賽完封日本隊奪冠，台灣隊長是誰？', ['陳傑憲', '林智勝', '王建民', '彭政閔'], 0, 1],
+        ['影視流行', '港台電影', '周星馳電影《唐伯虎點秋香》中，唐伯虎在華府當書僮時的編號代號是什麼？', ['9527', '007', '8888', '1314'], 0, 1],
+
+        // 【時事常識】
+        ['時事常識', '民國40年', '西元 1951 年（民國 40 年）台灣財政廳為了籌措建設經費並防止逃漏稅，創辦了世界首創的哪一項制度？', ['統一發票對獎制度', '樂透彩券', '悠遊卡系統', '電子支付'], 0, 1],
+        ['時事常識', '民國84年', '西元 1995 年（民國 84 年）3 月 1 日台灣正式開辦哪一項享譽國際的社會福利醫療制度？', ['全民健康保險（健保）', '勞工退休金新制', '國民年金', '長照 2.0'], 0, 1],
+        ['時事常識', '民國91年', '西元 2002 年（民國 91 年）台北捷運正式啟用非接觸式智慧卡，讓搭車與超商購物一卡搞定，這張卡叫什麼？', ['悠遊卡（EasyCard）', '一卡通', 'icash', '八達通'], 0, 1],
+        ['時事常識', '民國93年', '西元 2004 年（民國 93 年）底完工啟用，曾蟬聯世界第一高樓長達 6 年的台灣地標建築是？', ['台北 101 大樓', '高雄 85 大樓', '新光人壽保險摩天大樓', '台中歌劇院'], 0, 1],
+        ['時事常識', '民國115年', '在台灣駕駛汽車或騎乘機車行經「無號誌行人穿越道（斑馬線）」時，遇有行人穿越應如何處置？', ['無論遠近一律暫停禮讓行人優先通行', '按喇叭提醒行人快跑', '加速通過避免塞車', '閃大燈示意即可'], 0, 1],
+        ['時事常識', '防災常識', '在家炒菜時如果油鍋起火燃燒，下列哪一種滅火處置方式是「絕對錯誤且極度危險」的？', ['直接潑水滅火（會引發油爆火球）', '蓋上鍋蓋隔絕空氣', '關閉瓦斯爐火源', '使用乾粉或泡沫滅火器'], 0, 1],
+
+        // 【商戰談判】
+        ['商戰談判', '商務合約', '在商業合作簽約前，雙方為了避免機密技術或客戶名單外洩，通常會先簽署哪一份英文簡稱「NDA」的文件？', ['保密協議（Non-Disclosure Agreement）', '合資意向書', '離職證明書', '股權轉讓書'], 0, 1],
+        ['商戰談判', '業務實戰', 'B2B 業務在向企業客戶簡報時，常使用「FAB 銷售法則」，分別代表特徵（Feature）、優勢（Advantage）與什麼？', ['利益（Benefit，客戶能獲得的好處）', '預算（Budget）', '品牌（Brand）', '老闆（Boss）'], 0, 2],
+        ['商戰談判', '行銷理論', '經典行銷學「4P 理論」包含產品（Product）、價格（Price）、通路（Place），以及哪一項？', ['推廣/促銷（Promotion）', '人員（People）', '包裝（Package）', '利潤（Profit）'], 0, 1],
+        ['商戰談判', '談判技巧', '商務談判遇到對手開出遠低於底線的價格時，老練的業務通常會採取哪種策略？', ['保持冷靜並提出附加價值方案，而非立刻大幅降價', '當場拍桌子大罵對方不識貨', '直接答應賠錢賣給對方', '把合約撕掉轉身離開'], 0, 1],
+
+        // 【理財投資】
+        ['理財投資', '民國51年', '西元 1962 年（民國 51 年）2 月 9 日台灣證券交易所正式開業，請問台股大盤最核心的指標指數名稱是？', ['台灣加權股價指數（TAIEX）', '道瓊工業指數', '日經 225 指數', '恒生指數'], 0, 1],
+        ['理財投資', '民國79年', '西元 1990 年（民國 79 年）2 月台灣股市創下當時歷史天價，大盤指數一度衝破多少點大關？', ['12,682 點', '5,000 點', '1,000 點', '30,000 點'], 0, 2],
+        ['理財投資', '民國92年', '西元 2003 年（民國 92 年）台灣首檔追蹤台灣50指數的 ETF 正式掛牌上市，成為國民存股代表，其股票代號是？', ['0050（元大台灣50）', '00878', '2330', '2317'], 0, 1],
+        ['理財投資', '民國113年', '西元 2024 年（民國 113 年）受惠於 AI 浪潮，台股加權指數歷史性首度站上兩萬點大關，台積電的台股上市代號是？', ['2330', '2454', '2303', '2881'], 0, 1],
+        ['理財投資', '財報分析', '評估一家公司股票便宜或昂貴最常用的「本益比（P/E Ratio）」，其計算公式為何？', ['股價 ÷ 每股盈餘（EPS）', '股價 × 總股數', '營收 ÷ 員工人數', '負債 ÷ 總資產'], 0, 2],
+
+        // 【職場潛規則】
+        ['職場潛規則', '商務禮儀', '在正式商務會議交換名片時，下列哪一種做法最符合台灣與亞洲職場禮儀？', ['雙手遞出名片，正面朝向對方，收到後仔細閱讀並放於桌上', '單手隨手丟在對方桌上', '收到名片立刻折起來塞進褲子後口袋', '直接把名片當成杯墊墊咖啡'], 0, 1],
+        ['職場潛規則', '職場溝通', '主管交代一項重要專案時，職場上著名的「回報原則（報連相）」是指報告、聯絡與什麼？', ['商量（相談）', '相親', '相罵', '相撲'], 0, 1],
+        ['職場潛規則', '餐桌禮儀', '在中式圓桌商務聚餐時，面對包廂大門正中央的「主位（大位）」，通常應該留給誰入座？', ['最重要的貴賓或最高階主管', '最晚到場的實習生', '餐廳服務生', '負責買單的會計'], 0, 1],
+        ['職場潛規則', '乘車禮儀', '陪重要客戶搭乘有司機駕駛的轎車時，全車最尊貴的「上座（大位）」通常位於哪一個位置？', ['右後座（副駕駛座正後方）', '副駕駛座', '後座正中間', '後車廂'], 0, 1],
+
+        // 【法規稅務】
+        ['法規稅務', '民國73年', '西元 1984 年（民國 73 年）台灣正式施行保障勞工權益的根本大法，規定工時、休假與資遣費的法律是？', ['勞動基準法（勞基法）', '公司法', '公平交易法', '消費者保護法'], 0, 1],
+        ['法規稅務', '民國83年', '西元 1994 年（民國 83 年）台灣制定《消費者保護法》，規定網購或郵購等通訊交易，消費者收到商品後享有幾天無條件退貨猶豫期？', ['7 天鑑賞期', '1 天', '30 天', '90 天'], 0, 1],
+        ['法規稅務', '民國112年', '台灣《民法》自民國 112 年起規定完全行為能力（成年）年齡下修為幾歲？', ['18 歲', '20 歲', '16 歲', '21 歲'], 0, 1],
+        ['法規稅務', '智財權', '在台灣申請「發明專利」通過審查後，自申請日起算的專利權保護期限最長為幾年？', ['20 年', '5 年', '50 年', '永久有效'], 0, 2],
+        ['法規稅務', '稅務實務', '台灣每年 5 月份申報個人綜合所得稅時，營業稅的標準稅率通常為多少？', ['5%', '20%', '15%', '50%'], 0, 1],
+
+        // 【科技趨勢】
+        ['科技趨勢', '民國69年', '西元 1980 年（民國 69 年）12 月，台灣第一座科學工業園區正式成立，成為台灣半導體與科技業的心臟，它位於哪裡？', ['新竹科學園區', '南部科學園區', '中部科學園區', '內湖科技園區'], 0, 1],
+        ['科技趨勢', '民國84年', '西元 1995 年（民國 84 年）台大資工系學生創立了台灣最具代表性的 BBS 站台，成為數十年來台灣網路文化發源地，它是？', ['批踢踢實業坊（PTT）', '無名小站', '奇摩家族', '巴哈姆特'], 0, 1],
+        ['科技趨勢', '民國106年', '西元 2017 年（民國 106 年）8 月，台灣首顆自主研製的高解析度遙測衛星成功發射升空，它叫什麼名字？', ['福衛五號', '福衛一號', '獵風者衛星', '蕃薯號'], 0, 2],
+        ['科技趨勢', '民國115年', '截至民國 115 年（2026年），台灣在全球半導體產業中擁有「護國神山」美譽，最領先全球的核心技術領域是？', ['先進製程晶圓代工（如 2 奈米製程）', '傳統真空管製造', '映像管電視組裝', '軟碟片生產'], 0, 1],
+        ['科技趨勢', '資安防護', '收到簡訊顯示「您的包裹地址不詳請點擊連結重新驗證」，這屬於哪一種常見網路攻擊手法？', ['網路釣魚詐騙（Phishing）', '硬體超頻', '系統自動更新', '藍牙配對'], 0, 1],
+
+        // 【民生消費】
+        ['民生消費', '台灣日常', '台灣人去小吃攤買鹽酥雞或三杯雞，老闆常問要不要加哪一種提味香草？', ['九層塔', '薄荷葉', '迷迭香', '薰衣草'], 0, 1],
+        ['民生消費', '居家常識', '台灣標準家用插座的交流電電壓是多少伏特？', ['110V（冷氣專用為 220V）', '50V', '380V', '12V'], 0, 1],
+        ['民生消費', '交通規定', '在台灣搭乘台北捷運或高雄捷運時，車廂與月台黃線內有哪一項嚴格規定？', ['禁止飲食、喝水及嚼食口香糖', '禁止穿藍色衣服', '必須全程站立不可坐下', '禁止攜帶雨傘'], 0, 1],
+        ['民生消費', '健康飲食', '台灣手搖飲「全糖珍奶」一杯熱量高達約 700 大卡，相當於吃下幾碗白飯的熱量？', ['約 2.5 碗白飯', '半碗白飯', '10 碗白飯', '0 大卡'], 0, 1],
+        ['民生消費', '民國115年', '在民國 115 年（2026年）的新零售消費中，品牌透過短影音與直播主即時互動帶貨的模式稱為？', ['直播電商（Live Commerce）', '傳統報紙分類廣告', '傳真機直銷', '電話黃頁推銷'], 0, 1]
+      ];
+
+      CURATED_QUESTIONS.forEach(item => {
+        pushQuestion(item[0], item[1], item[2], item[3], item[4], item[5]);
+      });
+
+      // 民國元年(1912) ～ 民國115年(2026) 跨時代知識庫生成矩陣 (擴充至精準 1,000 題)
+      const ROC_ERA_FACTS = [
+        { roc: 1, ad: 1912, cat: '歷史地理', event: '中華民國開國元年，臨時政府定都南京', wrong: ['台灣高鐵通車', '台北101完工', '實施九年國教'] },
+        { roc: 8, ad: 1919, cat: '國語文學', event: '五四運動爆發，白話文運動與新文化全面展開', wrong: ['八二三砲戰爆發', '台北捷運木柵線通車', '舉行首次總統直選'] },
+        { roc: 17, ad: 1928, cat: '歷史地理', event: '台北帝國大學（今國立台灣大學前身）創立', wrong: ['桃園國際機場啟用', '台灣高速鐵路通車', '台北縣升格新北市'] },
+        { roc: 19, ad: 1930, cat: '歷史地理', event: '台灣南投爆發莫那·魯道領導的霧社事件', wrong: ['美麗島事件爆發', '野百合學運發生', '太陽花學運發生'] },
+        { roc: 20, ad: 1931, cat: '影視流行', event: '嘉義農林棒球隊（KANO）打進日本甲子園決賽奪亞軍', wrong: ['周杰倫發行首張專輯', '海角七號上映', '台北大巨蛋啟用'] },
+        { roc: 34, ad: 1945, cat: '歷史地理', event: '第二次世界大戰結束，台灣重歸中華民國版圖', wrong: ['發行新台幣', '實施九年國教', '中山高速公路通車'] },
+        { roc: 38, ad: 1949, cat: '理財投資', event: '台灣改革幣制，正式發行「新台幣」', wrong: ['台灣證交所開業', '0050 ETF掛牌', '台股首度破萬點'] },
+        { roc: 40, ad: 1951, cat: '時事常識', event: '台灣創辦全球首創的「統一發票」對獎制度', wrong: ['悠遊卡正式上線', '超商推出咖啡寄杯', '實施垃圾不落地'] },
+        { roc: 47, ad: 1958, cat: '歷史地理', event: '金門爆發震驚中外的八二三砲戰', wrong: ['霧社事件爆發', '辛亥革命爆發', '二二八事件爆發'] },
+        { roc: 51, ad: 1962, cat: '理財投資', event: '台灣證券交易所正式開業，台視也於同年開播', wrong: ['新竹科學園區成立', '台積電正式創立', '高鐵正式通車'] },
+        { roc: 57, ad: 1968, cat: '時事常識', event: '台灣正式實施九年國民義務教育，紅葉少棒同年揚威國際', wrong: ['實施十二年國教', '解除戒嚴令', '開辦全民健保'] },
+        { roc: 62, ad: 1973, cat: '商戰談判', event: '政府推動「十大建設」，奠定台灣經濟起飛基礎', wrong: ['台北101大樓完工', '雪山隧道通車', '台北捷運通車'] },
+        { roc: 67, ad: 1978, cat: '歷史地理', event: '中山高速公路（國道一號）全線正式通車', wrong: ['台灣高鐵通車', '國道五號雪隧通車', '機場捷運通車'] },
+        { roc: 69, ad: 1980, cat: '科技趨勢', event: '新竹科學園區正式成立，開啟台灣高科技產業時代', wrong: ['PTT批踢踢創站', 'iPhone第一代發表', '5G網路正式開台'] },
+        { roc: 73, ad: 1984, cat: '法規稅務', event: '《勞動基準法》正式公布施行，保障台灣勞工權益', wrong: ['《消費者保護法》施行', '民法成年下修18歲', '開辦全民健保'] },
+        { roc: 76, ad: 1987, cat: '歷史地理', event: '台灣正式解除戒嚴並開放民眾赴大陸探親，台積電同年創立', wrong: ['首次總統公民直選', '二二八事件發生', '十大建設動工'] },
+        { roc: 79, ad: 1990, cat: '理財投資', event: '台股加權指數首度衝破 12,000 點歷史高點', wrong: ['台積電登陸上市', '台灣證交所成立', '發行第一代新台幣'] },
+        { roc: 82, ad: 1993, cat: '影視流行', event: '經典問答街機《民國教育委員會》風靡全台遊樂場', wrong: ['流星花園首播', '海角七號上映', '中華隊奪12強冠軍'] },
+        { roc: 84, ad: 1995, cat: '健康兩性', event: '台灣正式開辦「全民健康保險」，PTT 批踢踢同年創站', wrong: ['實施九年國教', '中山高速公路通車', '台北101完工'] },
+        { roc: 85, ad: 1996, cat: '歷史地理', event: '台灣舉行史上首次總統公民直接民選，台北捷運木柵線通車', wrong: ['台灣宣布解除戒嚴', '八二三砲戰爆發', '霧社事件爆發'] },
+        { roc: 88, ad: 1999, cat: '自然數理', event: '台灣發生 921 集集大地震', wrong: ['八八風災發生', 'SARS疫情爆發', '哈雷彗星回歸'] },
+        { roc: 91, ad: 2002, cat: '民生消費', event: '台北捷運悠遊卡正式全面啟用', wrong: ['統一發票制度創辦', '中山高速公路通車', '新竹科學園區成立'] },
+        { roc: 93, ad: 2004, cat: '時事常識', event: '台北 101 大樓完工啟用，成為當時世界最高建築', wrong: ['高雄85大樓完工', '雪山隧道通車', '台灣高鐵通車'] },
+        { roc: 96, ad: 2007, cat: '科技趨勢', event: '台灣高速鐵路（高鐵）正式通車營運，iPhone 第一代同年問世', wrong: ['台北捷運木柵線通車', '中山高速公路通車', '桃園機場啟用'] },
+        { roc: 99, ad: 2010, cat: '歷史地理', event: '台北縣正式升格改制為「新北市」', wrong: ['桃園縣升格桃園市', '精省政策正式實施', '台北升格直轄市'] },
+        { roc: 106, ad: 2017, cat: '科技趨勢', event: '台灣首顆自主研製高解析度衛星「福衛五號」成功發射', wrong: ['台灣證交所開業', '台北捷運首線通車', '第一代iPhone問世'] },
+        { roc: 109, ad: 2020, cat: '健康兩性', event: '全球爆發 COVID-19 疫情，台灣啟動口罩實名制防疫', wrong: ['SARS疫情爆發', '開辦全民健康保險', '推動兩個孩子恰恰好'] },
+        { roc: 112, ad: 2023, cat: '法規稅務', event: '台灣《民法》成年年齡正式從 20 歲下修為 18 歲', wrong: ['《勞動基準法》首次施行', '開辦統一發票制度', '實施週休二日制'] },
+        { roc: 113, ad: 2024, cat: '影視流行', event: '中華棒球隊勇奪世界 12 強賽冠軍，台股首度站上兩萬點', wrong: ['紅葉少棒奪世界冠軍', '海角七號上映', '小虎隊正式出道'] },
+        { roc: 115, ad: 2026, cat: '科技趨勢', event: '西元 2026 年（民國 115 年），生成式 AI 代理人與先進半導體全面普及', wrong: ['中華民國開國元年', '台北101剛動工興建', '台灣剛實施九年國教'] }
+      ];
+
+      ROC_ERA_FACTS.forEach(item => {
+        pushQuestion(
+          item.cat,
+          `民國${item.roc}年`,
+          `【民國史大事記】西元 ${item.ad} 年（民國 ${item.roc} 年），台灣或華人歷史上發生了哪一件重要大事？`,
+          [item.event, ...item.wrong],
+          0,
+          1
+        );
+
+        const wrongYears = [
+          `民國 ${item.roc + 12 <= 115 ? item.roc + 12 : item.roc - 15} 年（西元 ${item.ad + (item.roc + 12 <= 115 ? 12 : -15)} 年）`,
+          `民國 ${item.roc > 25 ? item.roc - 22 : item.roc + 28} 年（西元 ${item.ad + (item.roc > 25 ? -22 : 28)} 年）`,
+          `民國 ${item.roc > 40 ? item.roc - 37 : item.roc + 45} 年（西元 ${item.ad + (item.roc > 40 ? -37 : 45)} 年）`
+        ];
+        pushQuestion(
+          item.cat,
+          `民國${item.roc}年`,
+          `歷史事件「${item.event}」，請問是發生在民國哪一年？`,
+          [`民國 ${item.roc} 年（西元 ${item.ad} 年）`, ...wrongYears],
+          0,
+          2
+        );
+      });
+
+      // 民國 1 年 ～ 民國 115 年 紀年換算題庫
+      for (let roc = 1; roc <= 115; roc++) {
+        const ad = 1911 + roc;
+        const cats = ['自然數理', '國語文學', '時事常識', '法規稅務', '理財投資'];
+        const cat = cats[roc % cats.length];
+        if (roc % 2 === 1) {
+          pushQuestion(
+            cat,
+            `民國${roc}年`,
+            `【紀年換算】民國 ${roc} 年對應的西元年份是哪一年？（公式：民國年 + 1911 = 西元年）`,
+            [`西元 ${ad} 年`, `西元 ${ad - 1} 年`, `西元 ${ad + 1} 年`, `西元 ${ad - 10} 年`],
+            0,
+            1
+          );
+        } else {
+          pushQuestion(
+            cat,
+            `民國${roc}年`,
+            `【紀年換算】西元 ${ad} 年換算成中華民國紀年，是民國多少年？`,
+            [`民國 ${roc} 年`, `民國 ${roc - 1} 年`, `民國 ${roc + 1} 年`, `民國 ${roc + 10} 年`],
+            0,
+            1
+          );
+        }
+      }
+
+      // 12 大分類知識庫題型庫 (補足至精準 1,000 題)
+      const TOPIC_TEMPLATES = {
+        '國語文學': [
+          ['「三顧茅廬」是劉備親自拜訪哪位軍師的典故？', ['諸葛亮', '周瑜', '司馬懿', '龐統']],
+          ['「臥薪嘗膽」是春秋時期哪位越王立志復國的故事？', ['勾踐', '夫差', '重耳', '小白']],
+          ['《西遊記》中孫悟空大鬧天宮時使用的兵器叫什麼？', ['如意金箍棒', '九齒釘耙', '方天畫戟', '青龍偃月刀']],
+          ['成語「口蜜腹劍」最早是用來形容唐朝哪一位奸相？', ['李林甫', '安祿山', '楊國忠', '嚴嵩']],
+          ['詩仙李白《靜夜思》：「舉頭望明月」的下一句是？', ['低頭思故鄉', '處處聞啼鳥', '春風吹又生', '更上一層樓']],
+          ['成語「畫蛇添足」主要是比喻做事情犯了什麼毛病？', ['多此一舉、反而弄巧成拙', '畫畫技巧非常高超', '做事非常細心周到', '速度比別人快']]
+        ],
+        '歷史地理': [
+          ['台灣原住民族中，人口數最多的是哪一族？', ['阿美族', '泰雅族', '排灣族', '布農族']],
+          ['台灣歷史上建造「億載金城」與「赤崁樓」所在的古都是哪座城市？', ['台南市', '台北市', '新竹市', '基隆市']],
+          ['台灣最長的河流是哪一條（全長約 186.6 公里）？', ['濁水溪', '高屏溪', '淡水河', '大甲溪']],
+          ['台灣哪一個縣市有「風城」之稱，並以米粉與貢丸聞名？', ['新竹市', '嘉義市', '宜蘭縣', '屏東縣']],
+          ['台灣離島中，擁有玄武岩地質景觀與雙心石滬的是哪一個縣？', ['澎湖縣', '金門縣', '連江縣（馬祖）', '綠島鄉']],
+          ['北回歸線經過台灣本島的哪兩個縣市？', ['嘉義縣與花蓮縣', '台北市與宜蘭縣', '台中市與彰化縣', '台南市與高雄市']]
+        ],
+        '自然數理': [
+          ['光在真空中的傳播速度每秒大約是多少公里？', ['約 30 萬公里', '約 3 萬公里', '約 340 公尺', '約 3,000 公里']],
+          ['地球大氣層中含量最多的氣體是哪一種（約佔 78%）？', ['氮氣', '氧氣', '二氧化碳', '氬氣']],
+          ['一個正三角形的三個內角和加起來總共是多少度？', ['180 度', '90 度', '270 度', '360 度']],
+          ['植物吸收水分和礦物質的主要器官是哪一個部位？', ['根', '葉', '花', '果實']],
+          ['聲音無法在下列哪一種介質中傳播？', ['外太空真空環境', '水裡', '鋼鐵軌道', '空氣中']],
+          ['1 公里（km）等於多少公分（cm）？', ['100,000 公分', '1,000 公分', '10,000 公分', '1,000,000 公分']]
+        ],
+        '健康兩性': [
+          ['人體血液中負責攜帶氧氣並使血液呈現紅色的細胞是？', ['紅血球', '白血球', '血小板', '淋巴球']],
+          ['當受傷流血時，血液中主要負責凝血與止血功能的成分是？', ['血小板', '紅血球', '血漿蛋白', '白血球']],
+          ['長期缺乏維生素 C 容易導致牙齦出血與哪一種疾病？', ['壞血病', '夜盲症', '佝僂病', '腳氣病']],
+          ['青少年保持充足睡眠有助於腦下垂體分泌哪一種荷爾蒙，幫助長高與修復身體？', ['生長激素', '腎上腺素', '胃泌素', '胰高血糖素']],
+          ['正確刷牙方式「貝氏刷牙法」建議牙刷刷毛與牙齒表面呈幾度角輕刷牙齦溝？', ['45 度角', '90 度垂直', '180 度平行', '0 度']],
+          ['人體捐血一袋（250 c.c.）後，健康的成年人通常需要間隔多久才能再次捐血 250 c.c.？', ['2 個月以上', '隔天就可以', '1 年以上', '一輩子只能捐一次']]
+        ],
+        '影視流行': [
+          ['台灣年度音樂盛事「三金典禮」是指金曲獎、金鐘獎與哪一個獎項？', ['金馬獎', '金音獎', '金鼎獎', '金穗獎']],
+          ['經典動畫《灌籃高手》中，湘北高中籃球隊的王牌控球後衛是誰？', ['宮城良田', '流川楓', '三井壽', '赤木剛憲']],
+          ['任天堂經典遊戲《超級瑪利歐兄弟》中，瑪利歐的綠色帽子雙胞胎弟弟叫什麼名字？', ['路易吉（Luigi）', '瓦利歐', '奇諾比奧', '庫巴']],
+          ['台灣知名樂團「五月天」的主唱是哪一位？', ['阿信（陳信宏）', '怪獸', '石頭', '瑪莎']],
+          ['經典動漫《名偵探柯南》中，工藤新一被灌下毒藥縮小後使用的化名是？', ['江戶川柯南', '服部平次', '怪盜基德', '毛利小五郎']],
+          ['90年代大型街機《吞食天地 II：赤壁之戰》中，吃包子補血關卡需要瘋狂做什麼動作？', ['快速連打按鈕與轉動搖桿', '放開雙手閉上眼睛', '投進十枚硬幣', '對螢幕大喊三聲']]
+        ],
+        '時事常識': [
+          ['我國《憲法》規定，年滿幾歲的中華民國國民依法有總統與公職人員選舉權？', ['20 歲', '18 歲', '23 歲', '25 歲']],
+          ['在台灣寄信時，貼上綠色郵票的「限時專送」信件應該投進哪一種顏色的郵筒？', ['紅色郵筒', '綠色郵筒', '藍色郵筒', '黃色郵筒']],
+          ['如果手指不小心被熱水輕微燙傷起水泡，正確的沖脫泡蓋送第一步「沖」冷水至少要沖多久？', ['流動冷水沖洗 15 至 30 分鐘', '沖 3 秒鐘即可', '立刻塗抹牙膏或醬油', '用針把水泡刺破']],
+          ['台灣哪一個港口是全球知名的貨櫃吞吐大港，也是台灣第一大港？', ['高雄港', '基隆港', '台中港', '花蓮港']],
+          ['早期台灣垃圾車來時播放的經典世界名曲是什麼？', ['少女的祈禱 與 給愛麗絲', '藍色多瑙河', '大黃蜂的飛行', '小星星變奏曲']]
+        ],
+        '商戰談判': [
+          ['在電商網站結帳頁面，系統自動推薦「買了這件商品的人也買了...」，這種銷售技巧稱為？', ['交叉銷售（Cross-selling）', '退貨處理', '庫存盤點', '競標拍賣']],
+          ['在網路廣告投放中，常用來衡量「投資報酬率（廣告花費帶來的營收倍數）」的英文指標簡稱是？', ['ROAS', 'SOP', 'FAQ', 'VIP']],
+          ['當一位顧客買了你的產品後非常滿意，還主動推薦給十位親友購買，這種行銷效果稱為？', ['口碑行銷（Word of Mouth）', '飢餓行銷', '置入性行銷', '降價清倉']],
+          ['業務人員拜訪陌生客戶時，最初的「黃金 30 秒」最關鍵的任務是什麼？', ['建立良好第一印象並引起客戶興趣', '背誦公司創立五十年的歷史', '直接要求客戶簽下千萬合約', '批評競爭對手產品很爛']],
+          ['在社群媒體經營中，粉絲按讚、留言、分享數除以觸及人數的比率稱為？', ['互動率（Engagement Rate）', '跳出率', '離職率', '折舊率']]
+        ],
+        '理財投資': [
+          ['在股票術語中，股價上漲到當日最高限制幅度（台股為 10%）稱為？', ['漲停板', '跌停板', '平盤', '除息日']],
+          ['投資學名言「不要把所有雞蛋放在同一個籃子裡」，主要是強調哪一項投資原則？', ['分散風險（資產配置）', '全押單一冷門股', '借高利貸買股票', '每天頻繁當沖']],
+          ['當中央銀行宣布「升息」調高基準利率時，對房貸族與存款族通常有什麼影響？', ['房貸利息支出增加，銀行定存利息也增加', '房貸完全不用繳利息', '所有股票保證漲停', '新台幣自動變成美金']],
+          ['公司將賺到的盈餘以「現金」形式發放給股東，在股市中稱為什麼？', ['配息（除息）', '配股（除權）', '減資', '下市']],
+          ['衡量一個國家或地區在特定期間內生產的所有最終商品與勞務市場總價值的經濟指標是？', ['GDP（國內生產毛額）', 'CPI（消費者物價指數）', 'BMI', 'GPS']]
+        ],
+        '職場潛規則': [
+          ['發送商務電子郵件（Email）給多位外部廠商，為了保護各廠商的信箱隱私不互相曝光，應該將收件人放在哪一欄？', ['密件副本（BCC）', '收件人（To）', '副本（CC）', '郵件主旨（Subject）']],
+          ['向主管報告專案進度遇到突發困難時，最受主管賞識的溝通方式是？', ['先說結論與問題現況，並附上 2 個可行的解決方案供主管裁示', '隱瞞問題直到專案徹底開天窗', '把責任全部推給其他部門同事', '直接請假一週關機失聯']],
+          ['在台灣傳統商務宴席敬酒時，晚輩向長輩碰杯敬酒，杯緣位置應該如何擺放才顯得謙遜有禮？', ['自己的酒杯杯緣低於對方的酒杯', '自己的酒杯高高舉在對方頭頂', '直接把杯子扣在桌上', '用吸管喝紅酒']],
+          ['在商務飯局結束準備買單結帳時，做東請客的一方通常會怎麼做最顯大方？', ['藉故去洗手間時提前到櫃檯把帳單結清，避免在桌邊搶付錢拉扯', '當著客戶面拿出計算機逐項AA制平分', '假裝接電話跑到餐廳外面躲起來', '把帳單推給客戶付錢']],
+          ['參加線上視訊商務會議時，當輪到別人發言報告時，自己應該注意什麼？', ['將麥克風切換為靜音模式，避免鍵盤聲或環境雜音干擾', '開著麥克風大口吃洋芋片', '在鏡頭前躺平睡覺', '不斷打斷對方說話']]
+        ],
+        '法規稅務': [
+          ['依據台灣《公司法》，「有限公司」最少只需要幾位股東即可設立？', ['1 位股東（一人有限公司）', '至少 10 位股東', '至少 50 位股東', '至少 100 位股東']],
+          ['在勞動契約中，雇主資遣工作滿 1 年的適用勞基法新制勞工，應發給幾個基數的資遣費？', ['0.5 個月平均工資', '3 個月平均工資', '5 個月平均工資', '0 元']],
+          ['商標權在核准註冊後，每次專用期限為幾年，期滿前可申請延展？', ['10 年', '1 年', '3 年', '99 年']],
+          ['公司發票開立錯誤時，應該如何正確處理？', ['作廢重開，並將作廢發票的收執聯與扣抵聯收回釘在一起', '用立可白塗改金額', '直接撕掉丟進垃圾桶', '拿黑筆把字塗黑']],
+          ['依據台灣現行《勞動基準法》，雇主若未經勞工同意擅自扣發全額薪水作為懲罰，該行為法律效力為何？', ['違法無效，雇主將面臨罰鍰處分', '完全合法', '只要主管同意就有效', '扣一半就合法']]
+        ],
+        '科技趨勢': [
+          ['「雲端運算（Cloud Computing）」讓使用者能透過網路隨時存取資料與算力，下列哪一項屬於常見的雲端硬碟服務？', ['Google Drive 與 Dropbox', '3.5 吋磁碟片', 'CD-R 燒錄光碟', '錄音帶隨身聽']],
+          ['在 Wi-Fi 無線網路中，我們常看到 2.4GHz 與 5GHz 兩種頻段，請問 5GHz 頻段的主要優點是？', ['傳輸速度較快且較不易受家電干擾', '穿牆能力比 2.4GHz 強十倍', '不用插電就能永久發射', '只能在戶外使用']],
+          ['電動車（EV）最核心、佔整車成本最高昂的關鍵零組件是什麼？', ['動力鋰電池組', '傳統化油器', '排氣消音管', '手搖車窗搖桿']],
+          ['在網頁瀏覽器網址列開頭看到「https://」與鎖頭圖示，代表該網站具備哪一項安全機制？', ['SSL/TLS 加密傳輸保護資料不被竊聽', '該網站完全免費', '保證電腦永遠不會當機', '該網站由政府經營']],
+          ['人工智慧大型語言模型（LLM）核心架構「Transformer」最關鍵的機制名稱是？', ['注意力機制（Self-Attention）', '真空管放大器', '磁鼓記憶體', '機械齒輪連桿']]
+        ],
+        '民生消費': [
+          ['台灣超商買微波便當請店員加熱時，包裝袋通常需要撕開一角，主要原因是？', ['防止內部水蒸氣膨脹爆開', '讓便當看起來比較大份', '方便店員偷吃一口', '減少微波爐耗電量']],
+          ['購買食品時看到包裝上有「CAS」標章，主要是代表什麼認證？', ['台灣優良農產品認證', '全球最貴商品標章', '進口免稅商品', '只能外銷不可內銷']],
+          ['把衣服放進洗衣機清洗前，口袋裡的衛生紙如果忘記拿出來，洗完會發生什麼慘劇？', ['整桶衣服黏滿白色紙屑', '衣服會自動烘乾', '洗衣機變成烘衣機', '衣服顏色變螢光綠']],
+          ['冰箱冷藏室的理想溫度通常設定在攝氏幾度之間最能保鮮抑菌？', ['攝氏 0°C ～ 4°C', '攝氏 20°C', '攝氏 -30°C', '攝氏 50°C']],
+          ['買回來的新鮮香蕉如果想放久一點不要太快變黑爛掉，應該如何保存？', ['用保鮮膜包住香蕉蒂頭並懸掛放置', '直接塞進冷凍庫結冰', '泡在水盆裡', '放在太陽下曬乾']]
+        ]
+      };
+
+      const ALL_CATS = Object.keys(TOPIC_TEMPLATES);
+      let round = 1;
+      while (MASTER_QUESTION_BANK.length < 1000) {
+        const cat = ALL_CATS[MASTER_QUESTION_BANK.length % ALL_CATS.length];
+        const templates = TOPIC_TEMPLATES[cat];
+        const tpl = templates[(MASTER_QUESTION_BANK.length + round) % templates.length];
+        const rocYear = ((MASTER_QUESTION_BANK.length * 7 + round * 13) % 115) + 1;
+        const adYear = 1911 + rocYear;
+
+        const prefixes = [
+          `【民國${rocYear}年考題精選】`,
+          `【西元${adYear}年・委員會題庫】`,
+          `【年代跨度挑戰・民國${rocYear}年】`,
+          `【經典模擬試題第${MASTER_QUESTION_BANK.length + 1}號】`,
+          `【台灣知識殿堂・民國${rocYear}年】`,
+          `【聯考必背・西元${adYear}年卷】`,
+          `【進階實力測驗・民國${rocYear}年】`,
+          `【街機大師挑戰・第${MASTER_QUESTION_BANK.length + 1}題】`
+        ];
+        const prefix = prefixes[(MASTER_QUESTION_BANK.length + round) % prefixes.length];
+        pushQuestion(
+          cat,
+          `民國${rocYear}年`,
+          `${prefix} ${tpl[0]}`,
+          tpl[1],
+          0,
+          (rocYear % 2) + 1
+        );
+        round++;
+        if (round > 8000) break;
+      }
+    })();
+
+    /* ==========================================================================
+       5. 雙模式 6 階段升學／升職設定與 16 格環狀棋盤配置
+       ========================================================================== */
+    const CHARACTERS = [
+      {
+        id: 'aming',
+        name: '熱血阿明',
+        faces: { normal: '👦', confident: '😎', sweat: '😰', happy: '🥳', shocked: '😱' },
+        tag: '體力充沛',
+        desc: '初始生命 5 顆愛心，街機危機小遊戲門檻更寬鬆！',
+        bonus: { hearts: 5, fifty: 2, cheat: 2, remote: 2, snack: 1, scoreMult: 1.0 }
+      },
+      {
+        id: 'xiaomei',
+        name: '資優小美',
+        faces: { normal: '👧', confident: '🤓', sweat: '💦', happy: '🌟', shocked: '😵' },
+        tag: '考場學霸',
+        desc: '開局自帶「50/50 x3」與「學霸小抄 x3」，聯考超穩！',
+        bonus: { hearts: 4, fifty: 3, cheat: 3, remote: 2, snack: 1, scoreMult: 1.0 }
+      },
+      {
+        id: 'david',
+        name: '精明大衛',
+        faces: { normal: '🧑', confident: '🤑', sweat: '😓', happy: '🎉', shocked: '🤯' },
+        tag: '積分加倍',
+        desc: '答對題目獲得 1.25 倍積分，最快衝破升學／升職門檻！',
+        bonus: { hearts: 4, fifty: 2, cheat: 2, remote: 2, snack: 1, scoreMult: 1.25 }
+      },
+      {
+        id: 'anna',
+        name: '俏麗安娜',
+        faces: { normal: '👩', confident: '💃', sweat: '😥', happy: '✨', shocked: '🙀' },
+        tag: '遙控大師',
+        desc: '開局自帶「遙控骰子 x4」，想踩哪一科格子就踩哪一格！',
+        bonus: { hearts: 4, fifty: 2, cheat: 2, remote: 4, snack: 2, scoreMult: 1.05 }
+      }
+    ];
+
+    const MODE_CONFIG = {
+      edu: {
+        name: '民國教育委員會模式',
+        shopTitle: '🏪 學校福利社補給站',
+        snackName: '補血雞排',
+        snackIcon: '🍗',
+        certTitle: '教育委員會榮譽博士證書',
+        stages: [
+          { rank: '國小', threshold: 300, examName: '小學畢業考', examTotal: 3, examPass: 2 },
+          { rank: '國中', threshold: 800, examName: '國中聯考', examTotal: 3, examPass: 2 },
+          { rank: '高中', threshold: 1500, examName: '高中聯考', examTotal: 3, examPass: 2 },
+          { rank: '大學', threshold: 2400, examName: '大學聯考', examTotal: 3, examPass: 2 },
+          { rank: '碩士', threshold: 3500, examName: '碩士口試', examTotal: 3, examPass: 2 },
+          { rank: '博士', threshold: 5000, examName: '博士資格考', examTotal: 3, examPass: 2 }
+        ],
+        quizCats: ['國語文學', '歷史地理', '自然數理', '健康兩性', '影視流行', '時事常識'],
+        // 16格環狀大富翁棋盤 (5x5外圍)
+        tiles: [
+          { type: 'start', label: '開學典禮', icon: '🏫', color: 'bg-yellow-400 text-black' },
+          { type: 'quiz', cat: '國語文學', label: '國語文學', icon: '📜', color: 'bg-indigo-600 text-white' },
+          { type: 'quiz', cat: '歷史地理', label: '歷史地理', icon: '🗺️', color: 'bg-emerald-600 text-white' },
+          { type: 'event', label: '不良少年', icon: '👊', color: 'bg-red-600 text-yellow-300' },
+          { type: 'shop', label: '福利社', icon: '🏪', color: 'bg-teal-400 text-black' },
+
+          { type: 'quiz', cat: '自然數理', label: '自然數理', icon: '🧪', color: 'bg-blue-600 text-white' },
+          { type: 'quiz', cat: '健康兩性', label: '健康兩性', icon: '💓', color: 'bg-pink-600 text-white' },
+          { type: 'fate', label: '隨機命運', icon: '🎴', color: 'bg-amber-500 text-black' },
+
+          { type: 'quiz', cat: '影視流行', label: '影視流行', icon: '🎬', color: 'bg-purple-600 text-white' },
+          { type: 'quiz', cat: '時事常識', label: '時事常識', icon: '🧋', color: 'bg-cyan-600 text-white' },
+          { type: 'event', label: '不良少年', icon: '👊', color: 'bg-red-700 text-yellow-300' },
+          { type: 'quiz', cat: '國語文學', label: '國語文學', icon: '📖', color: 'bg-indigo-700 text-white' },
+          { type: 'shop', label: '福利社', icon: '🏪', color: 'bg-teal-400 text-black' },
+
+          { type: 'quiz', cat: '自然數理', label: '自然數理', icon: '🔬', color: 'bg-blue-700 text-white' },
+          { type: 'quiz', cat: '健康兩性', label: '健康兩性', icon: '😳', color: 'bg-fuchsia-600 text-white' },
+          { type: 'quiz', cat: '影視流行', label: '影視流行', icon: '🎮', color: 'bg-violet-600 text-white' }
+        ]
+      },
+      biz: {
+        name: '買賣能力模式',
+        shopTitle: '🏪 商務咖啡廳補給站',
+        snackName: '提神咖啡',
+        snackIcon: '☕',
+        certTitle: '中華民國商業鉅子認證',
+        stages: [
+          { rank: '試用專員', threshold: 300, examName: '試用轉正考核', examTotal: 3, examPass: 2 },
+          { rank: '資深專員', threshold: 800, examName: '資深專員晉升考', examTotal: 3, examPass: 2 },
+          { rank: '部門經理', threshold: 1500, examName: '部門經理面試考', examTotal: 3, examPass: 2 },
+          { rank: '營運總監', threshold: 2400, examName: '營運總監董事會考', examTotal: 3, examPass: 2 },
+          { rank: '集團副總', threshold: 3500, examName: '集團副總接班考核', examTotal: 3, examPass: 2 },
+          { rank: '商業大亨', threshold: 5000, examName: '終極商業大亨審核', examTotal: 3, examPass: 2 }
+        ],
+        quizCats: ['商戰談判', '理財投資', '職場潛規則', '法規稅務', '科技趨勢', '民生消費'],
+        tiles: [
+          { type: 'start', label: '公司報到', icon: '🏢', color: 'bg-amber-400 text-black' },
+          { type: 'quiz', cat: '商戰談判', label: '商戰談判', icon: '📢', color: 'bg-orange-600 text-white' },
+          { type: 'quiz', cat: '理財投資', label: '理財投資', icon: '📈', color: 'bg-emerald-600 text-white' },
+          { type: 'event', label: '商業間諜', icon: '🕵️', color: 'bg-red-600 text-yellow-300' },
+          { type: 'shop', label: '咖啡廳', icon: '☕', color: 'bg-teal-400 text-black' },
+
+          { type: 'quiz', cat: '職場潛規則', label: '職場潛規則', icon: '🤝', color: 'bg-blue-600 text-white' },
+          { type: 'quiz', cat: '法規稅務', label: '法規稅務', icon: '⚖️', color: 'bg-indigo-600 text-white' },
+          { type: 'fate', label: '隨機命運', icon: '🎴', color: 'bg-yellow-400 text-black' },
+
+          { type: 'quiz', cat: '科技趨勢', label: '科技趨勢', icon: '💻', color: 'bg-cyan-600 text-white' },
+          { type: 'quiz', cat: '民生消費', label: '民生消費', icon: '🛍️', color: 'bg-pink-600 text-white' },
+          { type: 'event', label: '商業間諜', icon: '🕵️', color: 'bg-red-700 text-yellow-300' },
+          { type: 'quiz', cat: '商戰談判', label: '商戰談判', icon: '💼', color: 'bg-amber-700 text-white' },
+          { type: 'shop', label: '咖啡廳', icon: '☕', color: 'bg-teal-400 text-black' },
+
+          { type: 'quiz', cat: '理財投資', label: '理財投資', icon: '💰', color: 'bg-emerald-700 text-white' },
+          { type: 'quiz', cat: '法規稅務', label: '法規稅務', icon: '📝', color: 'bg-indigo-700 text-white' },
+          { type: 'quiz', cat: '科技趨勢', label: '科技趨勢', icon: '🤖', color: 'bg-sky-600 text-white' }
+        ]
+      }
+    };
+
+    const BYSTANDERS = [
+      { emoji: '🧔', name: '機台後方熱心阿伯' },
+      { emoji: '👵', name: '買菜經過的林媽媽' },
+      { emoji: '🎒', name: '剛補習下課的國中生' },
+      { emoji: '🕶️', name: '穿花襯衫的電玩老手' },
+      { emoji: '👩‍💼', name: '午休偷跑出來的OL' }
+    ];
+
+    /* ==========================================================================
+       6. 遊戲全局狀態機 (導入雙重布林鎖防連點卡死與重複扣血)
+       ========================================================================== */
+    const state = {
+      mode: 'edu',
+      charId: 'aming',
+      pos: 0,
+      stageIndex: 0,          // 0..5 (6個階段)
+      stageScore: 0,          // 當前階段累積積分
+      totalScore: 0,          // 整局累計總積分
+      hearts: 4,
+      maxHearts: 5,
+      combo: 0,
+      items: { fifty: 2, cheat: 2, remote: 2, snack: 1 },
+      usedQuestionIds: new Set(),
+      totalAnswered: 0,
+      totalCorrect: 0,
+      isActionLocked: false,  // 全局操作鎖 (移動/彈窗中禁止重複擲骰)
+      isQuizAnswered: false,  // 單題作答鎖 (防連點或計時歸零重複觸發)
+      isMinigameDone: false,  // 小遊戲結算鎖 (防連打滿格重複觸發)
+      currentQuiz: null,
+      quizTimeLeft: 15,
+      lastDiceFace: '🎲',
+      exam: {
+        active: false,
+        currentNum: 0,
+        totalNum: 3,
+        passNum: 2,
+        correctNum: 0
+      }
+    };
+
+    /* ==========================================================================
+       7. 標題畫面選擇與開局初始化
+       ========================================================================== */
+    function renderCharacterCards() {
+      const grid = document.getElementById('character-grid');
+      if (!grid) return;
+      grid.innerHTML = CHARACTERS.map(ch => {
+        const selected = ch.id === state.charId;
+        return `
+          <div onclick="selectCharacter('${ch.id}')" class="cursor-pointer rounded-xl p-2 border-4 ${selected ? 'border-yellow-400 bg-indigo-800 scale-[1.02]' : 'border-slate-600 bg-slate-900/80 opacity-85'} transition flex flex-col items-center text-center">
+            <div class="text-2xl sm:text-3xl mb-0.5">${ch.faces.normal}</div>
+            <div class="font-black text-xs sm:text-sm text-white">${ch.name}</div>
+            <span class="bg-amber-400 text-black text-[10px] font-black px-2 py-0.5 rounded-full border border-black my-0.5">${ch.tag}</span>
+            <p class="text-[10px] sm:text-[11px] text-slate-200 leading-tight font-bold">${ch.desc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectMode(mode) {
+      sfx.click();
+      state.mode = mode;
+      const eduCard = document.getElementById('mode-card-edu');
+      const bizCard = document.getElementById('mode-card-biz');
+      if (mode === 'edu') {
+        eduCard.classList.add('border-yellow-400');
+        eduCard.classList.remove('border-slate-600', 'opacity-85');
+        bizCard.classList.add('border-slate-600', 'opacity-85');
+        bizCard.classList.remove('border-yellow-400');
+      } else {
+        bizCard.classList.add('border-yellow-400');
+        bizCard.classList.remove('border-slate-600', 'opacity-85');
+        eduCard.classList.add('border-slate-600', 'opacity-85');
+        eduCard.classList.remove('border-yellow-400');
+      }
+    }
+
+    function selectCharacter(id) {
+      sfx.click();
+      state.charId = id;
+      renderCharacterCards();
+    }
+
+    function insertCoinAndStart() {
+      clearAllTimers();
+      sfx.coin();
+      const ch = CHARACTERS.find(c => c.id === state.charId) || CHARACTERS[0];
+      const cfg = MODE_CONFIG[state.mode];
+
+      state.pos = 0;
+      state.stageIndex = 0;
+      state.stageScore = 0;
+      state.totalScore = 0;
+      state.hearts = ch.bonus.hearts;
+      state.maxHearts = Math.max(5, ch.bonus.hearts);
+      state.combo = 0;
+      state.items = {
+        fifty: ch.bonus.fifty,
+        cheat: ch.bonus.cheat,
+        remote: ch.bonus.remote,
+        snack: ch.bonus.snack
+      };
+      state.usedQuestionIds.clear();
+      state.totalAnswered = 0;
+      state.totalCorrect = 0;
+      state.isActionLocked = false;
+      state.isQuizAnswered = false;
+      state.isMinigameDone = false;
+      state.lastDiceFace = '🎲';
+      state.exam = { active: false, currentNum: 0, totalNum: 3, passNum: 2, correctNum: 0 };
+
+      document.getElementById('item-snack-icon').textContent = cfg.snackIcon;
+      document.getElementById('item-snack-name').textContent = cfg.snackName;
+
+      // 隱藏所有可能殘留的彈窗
+      ['modal-quiz', 'modal-exam-notice', 'modal-remote', 'modal-minigame', 'modal-shop', 'modal-records'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+
+      document.getElementById('screen-title').classList.add('hidden');
+      document.getElementById('screen-gameover').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+
+      renderBoard();
+      updateHUD('confident', '準備出發！');
+      setEventTicker(`🪙 投幣成功！目前階段【${cfg.stages[0].rank}】，累積 ${cfg.stages[0].threshold} 分即可參加【${cfg.stages[0].examName}】！`);
+      showToast(`🪙 投幣成功！目標累積 ${cfg.stages[0].threshold} 分進入【${cfg.stages[0].examName}】！`);
+    }
+
+    /* ==========================================================================
+       8. 16格環狀大富翁棋盤渲染 (5x5外圍 + 中央3x3擲骰控制台)
+       ========================================================================== */
+    const RING_COORDS_16 = [
+      [1, 1], [1, 2], [1, 3], [1, 4], [1, 5],
+      [2, 5], [3, 5], [4, 5],
+      [5, 5], [5, 4], [5, 3], [5, 2], [5, 1],
+      [4, 1], [3, 1], [2, 1]
+    ];
+
+    function renderBoard() {
+      const boardEl = document.getElementById('game-board');
+      if (!boardEl) return;
+      const cfg = MODE_CONFIG[state.mode];
+      const tiles = cfg.tiles;
+      const ch = CHARACTERS.find(c => c.id === state.charId) || CHARACTERS[0];
+      const stage = cfg.stages[state.stageIndex];
+
+      let html = '';
+      tiles.forEach((tile, idx) => {
+        const [r, c] = RING_COORDS_16[idx];
+        const isHere = state.pos === idx;
+        html += `
+          <div style="grid-row: ${r}; grid-column: ${c};"
+               class="relative rounded-xl border-2 sm:border-3 border-black ${tile.color} p-0.5 sm:p-1 flex flex-col items-center justify-center text-center shadow transition-transform ${isHere ? 'ring-4 ring-yellow-300 scale-105 z-10' : ''}">
+            <span class="text-base sm:text-2xl leading-none">${tile.icon}</span>
+            <span class="text-[9px] sm:text-xs font-black leading-tight mt-0.5 ${tile.color.includes('text-white') ? 'arcade-stroke-sm' : ''}">${tile.label}</span>
+            ${isHere ? `
+              <div class="absolute -top-2.5 -right-1 w-7 h-7 sm:w-9 sm:h-9 bg-yellow-300 rounded-full border-3 border-black flex items-center justify-center text-lg sm:text-xl shadow-lg animate-float z-20">
+                ${ch.faces.normal}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+
+      // 中央 3x3 擲骰控制台 (row 2..4, col 2..4)
+      const remainPts = Math.max(0, stage.threshold - state.stageScore);
+      html += `
+        <div style="grid-row: 2 / 5; grid-column: 2 / 5;"
+             class="bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 rounded-2xl border-4 border-black p-2 sm:p-3 flex flex-col items-center justify-between text-center shadow-inner">
+          <div class="w-full">
+            <div class="inline-block bg-black/75 text-cyan-300 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full border border-cyan-400/50">
+              STAGE ${state.stageIndex + 1}/6 • ${stage.rank}
+            </div>
+            <div class="text-[11px] sm:text-xs font-black text-emerald-300 mt-0.5">
+              ${remainPts > 0 ? `距【${stage.examName}】還差 ${remainPts} 分` : `🔥 已達標！準備【${stage.examName}】`}
+            </div>
+          </div>
+
+          <div id="dice-display" class="text-4xl sm:text-6xl leading-none my-0.5 drop-shadow">
+            ${state.lastDiceFace}
+          </div>
+
+          <button id="btn-roll-dice" onclick="rollDice()" ${state.isActionLocked ? 'disabled' : ''}
+                  class="arcade-round-btn bg-gradient-to-b from-red-500 to-red-700 hover:from-red-400 hover:to-red-600 text-yellow-300 font-black text-xs sm:text-base px-4 sm:px-7 py-2 sm:py-2.5 arcade-stroke-sm w-full max-w-[180px]">
+            🎲 擲骰前進
+          </button>
+        </div>
+      `;
+
+      boardEl.innerHTML = html;
+    }
+
+    function setEventTicker(text) {
+      const el = document.getElementById('event-ticker');
+      if (el) el.textContent = text;
+    }
+
+    function updateHUD(mood = 'normal', moodLabel = '') {
+      const ch = CHARACTERS.find(c => c.id === state.charId) || CHARACTERS[0];
+      const cfg = MODE_CONFIG[state.mode];
+      const stage = cfg.stages[state.stageIndex];
+      const examNoun = state.mode === 'edu' ? '升學考' : '升職考';
+
+      document.getElementById('hud-avatar-face').textContent = ch.faces[mood] || ch.faces.normal;
+      if (moodLabel) document.getElementById('hud-mood-badge').textContent = `狀態：${moodLabel}`;
+      document.getElementById('hud-player-name').textContent = ch.name;
+      document.getElementById('hud-rank-badge').textContent = `第${state.stageIndex + 1}階段：${stage.rank}`;
+
+      const comboBadge = document.getElementById('hud-combo-badge');
+      if (state.combo >= 2) {
+        comboBadge.textContent = `🔥 ${state.combo}連勝`;
+        comboBadge.classList.remove('hidden');
+      } else {
+        comboBadge.classList.add('hidden');
+      }
+
+      const usedCount = state.usedQuestionIds.size;
+      const remainCount = Math.max(0, MASTER_QUESTION_BANK.length - usedCount);
+      document.getElementById('hud-bank-counter').textContent =
+        `已答 ${usedCount} / 剩餘 ${remainCount.toLocaleString()} 題`;
+
+      let heartsStr = '';
+      for (let i = 0; i < state.maxHearts; i++) {
+        heartsStr += i < state.hearts ? '❤️' : '🖤';
+      }
+      document.getElementById('hud-hearts').textContent = heartsStr;
+      document.getElementById('hud-total-score').textContent = state.totalScore.toLocaleString();
+
+      const pct = Math.min(100, Math.round((state.stageScore / stage.threshold) * 100));
+      document.getElementById('hud-stage-goal-label').textContent =
+        `🎯 ${stage.rank}${examNoun}門檻（${stage.examName}）：${state.stageScore} / ${stage.threshold} 分`;
+      document.getElementById('hud-stage-exam-info').textContent =
+        `及格標準：${stage.examTotal} 題答對 ${stage.examPass} 題`;
+      document.getElementById('hud-stage-bar').style.width = `${pct}%`;
+      document.getElementById('hud-stage-pct').textContent = `${pct}%`;
+
+      document.getElementById('count-fifty').textContent = `x${state.items.fifty}`;
+      document.getElementById('count-cheat').textContent = `x${state.items.cheat}`;
+      document.getElementById('count-remote').textContent = `x${state.items.remote}`;
+      document.getElementById('count-snack').textContent = `x${state.items.snack}`;
+
+      document.getElementById('item-fifty').disabled = state.items.fifty <= 0;
+      document.getElementById('item-cheat').disabled = state.items.cheat <= 0;
+      document.getElementById('item-remote').disabled = state.items.remote <= 0 || state.isActionLocked;
+      document.getElementById('item-snack').disabled = state.items.snack <= 0 || state.hearts >= state.maxHearts;
+
+      const rollBtn = document.getElementById('btn-roll-dice');
+      if (rollBtn) rollBtn.disabled = state.isActionLocked;
+    }
+
+    function rollDice() {
+      if (state.isActionLocked) return;
+      state.isActionLocked = true;
+      updateHUD('confident', '擲骰中...');
+      sfx.click();
+
+      const diceEl = document.getElementById('dice-display');
+      if (diceEl) diceEl.classList.add('animate-dice');
+      const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+      let count = 0;
+      clearAllTimers();
+      activeTimers.moveInterval = setInterval(() => {
+        const randFace = diceFaces[Math.floor(Math.random() * 6)];
+        if (diceEl) diceEl.textContent = randFace;
+        count++;
+        if (count >= 8) {
+          clearAllTimers();
+          if (diceEl) diceEl.classList.remove('animate-dice');
+          const steps = Math.floor(Math.random() * 6) + 1;
+          state.lastDiceFace = diceFaces[steps - 1];
+          if (diceEl) diceEl.textContent = state.lastDiceFace;
+          movePlayerSteps(steps);
+        }
+      }, 45);
+    }
+
+    function movePlayerSteps(steps) {
+      let moved = 0;
+      const totalTiles = MODE_CONFIG[state.mode].tiles.length;
+      setEventTicker(`🎲 擲出 ${steps} 點！正在向前移動...`);
+
+      clearAllTimers();
+      activeTimers.moveInterval = setInterval(() => {
+        state.pos = (state.pos + 1) % totalTiles;
+        moved++;
+        sfx.step();
+        renderBoard();
+        updateHUD('confident', `前進 ${steps} 步`);
+
+        if (moved >= steps) {
+          clearAllTimers();
+          activeTimers.transitionTimeout = setTimeout(() => {
+            handleTileArrival();
+          }, 220);
+        }
+      }, 170);
+    }
+
+    function handleTileArrival() {
+      const cfg = MODE_CONFIG[state.mode];
+      const tile = cfg.tiles[state.pos];
+      setEventTicker(`📍 停在【${tile.label}】格！`);
+
+      if (tile.type === 'quiz') {
+        openQuizModal(tile.cat, false);
+      } else if (tile.type === 'event') {
+        triggerArcadeMinigame();
+      } else if (tile.type === 'shop') {
+        openShopModal();
+      } else if (tile.type === 'start') {
+        addStageAndTotalScore(150);
+        sfx.correct();
+        updateHUD('happy', '勤學獎勵');
+        setEventTicker(`🏫 經過起點【${tile.label}】，獲得勤學獎勵 +150 分！`);
+        showToast(`🏫 回到起點領取勤學獎勵 +150 分！`);
+        checkThresholdOrFinishTurn();
+      } else if (tile.type === 'fate') {
+        triggerRandomFate();
+      }
+    }
+
+    function triggerRandomFate() {
+      const fates = [
+        () => {
+          addStageAndTotalScore(200);
+          sfx.correct();
+          updateHUD('happy', '鴻運當頭');
+          setEventTicker('🎴 【隨機命運】撿到失物招領感謝紅包，階段積分 +200 分！');
+          showToast('🎴 【隨機命運】撿到失物招領感謝紅包，階段積分 +200 分！');
+          checkThresholdOrFinishTurn();
+        },
+        () => {
+          state.items.cheat++;
+          sfx.coin();
+          updateHUD('happy', '獲得小抄');
+          setEventTicker('🎴 【隨機命運】在抽屜發現學長留下的筆記，獲得「學霸小抄 x1」！');
+          showToast('🎴 【隨機命運】獲得「學霸小抄 x1」！');
+          finishTurn();
+        },
+        () => {
+          const cats = MODE_CONFIG[state.mode].quizCats;
+          const randomCat = cats[Math.floor(Math.random() * cats.length)];
+          setEventTicker(`🎴 【隨機命運】老師突擊隨堂抽考【${randomCat}】！`);
+          showToast(`🎴 【隨機命運】突擊隨堂抽考【${randomCat}】！`);
+          activeTimers.transitionTimeout = setTimeout(() => {
+            openQuizModal(randomCat, false);
+          }, 550);
+        }
+      ];
+      fates[Math.floor(Math.random() * fates.length)]();
+    }
+
+    function addStageAndTotalScore(pts) {
+      state.stageScore += pts;
+      state.totalScore += pts;
+    }
+
+    function checkThresholdOrFinishTurn() {
+      const stage = MODE_CONFIG[state.mode].stages[state.stageIndex];
+      updateHUD();
+      renderBoard();
+
+      if (state.stageScore >= stage.threshold) {
+        activeTimers.transitionTimeout = setTimeout(() => {
+          openExamNoticeModal();
+        }, 650);
+      } else {
+        finishTurn();
+      }
+    }
+
+    function finishTurn() {
+      clearAllTimers();
+      if (state.hearts <= 0) {
+        endGame(false);
+        return;
+      }
+      state.isActionLocked = false;
+      state.isQuizAnswered = false;
+      state.isMinigameDone = false;
+      renderBoard();
+      updateHUD();
+    }
+
+    /* ==========================================================================
+       9. 1,000 題分類無重複抽題引擎 & 零捲動考場視窗
+       ========================================================================== */
+    function drawUniqueQuestionByCategory(category) {
+      // 嚴格篩選指定分類且本局尚未出過的題目
+      let pool = MASTER_QUESTION_BANK.filter(
+        q => q.cat === category && !state.usedQuestionIds.has(q.id)
+      );
+
+      // 若該單一分類全數抽完，安全重置該分類已用紀錄並提示「題庫輪迴」，絕不發生 undefined 越界
+      if (pool.length === 0) {
+        MASTER_QUESTION_BANK.forEach(q => {
+          if (q.cat === category) state.usedQuestionIds.delete(q.id);
+        });
+        pool = MASTER_QUESTION_BANK.filter(q => q.cat === category);
+        showToast(`🔄 【${category}】分類題庫已全數作答完畢，啟動題庫輪迴！`);
+      }
+
+      // 終極防禦：確保 pool 永遠不為空
+      if (pool.length === 0) {
+        pool = MASTER_QUESTION_BANK;
+      }
+
+      const rawQ = pool[Math.floor(Math.random() * pool.length)];
+      state.usedQuestionIds.add(rawQ.id);
+
+      // 四個選項隨機洗牌並精準追蹤正確答案索引
+      const indexedOpts = rawQ.opts.map((text, idx) => ({
+        text,
+        isCorrect: idx === rawQ.ans
+      }));
+      for (let i = indexedOpts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+      }
+
+      return {
+        id: rawQ.id,
+        cat: rawQ.cat,
+        era: rawQ.era,
+        q: rawQ.q,
+        diff: rawQ.diff,
+        opts: indexedOpts.map(o => o.text),
+        ans: indexedOpts.findIndex(o => o.isCorrect)
+      };
+    }
+
+    function openQuizModal(category, isExamMode = false) {
+      clearAllTimers();
+      state.isQuizAnswered = false;
+      const quiz = drawUniqueQuestionByCategory(category);
+      state.currentQuiz = quiz;
+      updateHUD();
+
+      const modal = document.getElementById('modal-quiz');
+      const examBanner = document.getElementById('exam-banner');
+      const stage = MODE_CONFIG[state.mode].stages[state.stageIndex];
+
+      if (isExamMode) {
+        examBanner.classList.remove('hidden');
+        document.getElementById('exam-banner-title').textContent = `🎓 【${stage.examName}】正式考場！`;
+        document.getElementById('exam-banner-progress').textContent =
+          `第 ${state.exam.currentNum}/${state.exam.totalNum} 題 (已對 ${state.exam.correctNum} / 需 ${state.exam.passNum} 題)`;
+      } else {
+        examBanner.classList.add('hidden');
+      }
+
+      document.getElementById('quiz-category').textContent = `📚 ${quiz.cat}`;
+      document.getElementById('quiz-era').textContent = `[${quiz.era}]`;
+      document.getElementById('quiz-question-text').textContent = quiz.q;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+
+      const optLetters = ['A', 'B', 'C', 'D'];
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`opt-btn-${i}`);
+        btn.disabled = false;
+        btn.classList.remove('opacity-25', 'ring-4', 'ring-yellow-300', 'ring-cyan-300');
+        document.getElementById(`opt-text-${i}`).textContent = quiz.opts[i];
+      }
+
+      // 圍觀路人自動報明牌 (65% 真話神隊友 / 35% 亂報明牌雷包)
+      const bystander = BYSTANDERS[Math.floor(Math.random() * BYSTANDERS.length)];
+      const isTruth = Math.random() < 0.65;
+      let suggestedIdx = quiz.ans;
+      if (!isTruth) {
+        const wrongs = [0, 1, 2, 3].filter(i => i !== quiz.ans);
+        suggestedIdx = wrongs[Math.floor(Math.random() * wrongs.length)];
+      }
+      const quotes = [
+        `「這題我昨晚看電視剛好有播！選 ${optLetters[suggestedIdx]} 啦！」`,
+        `「少年仔聽我的，按 ${optLetters[suggestedIdx]} 穩過的！」`,
+        `「吼～這題超簡單，答案一定是 ${optLetters[suggestedIdx]}！」`,
+        `「相信阿伯，我當年考這題就選 ${optLetters[suggestedIdx]}！」`
+      ];
+      document.getElementById('bystander-emoji').textContent = bystander.emoji;
+      document.getElementById('bystander-name').textContent = bystander.name;
+      document.getElementById('bystander-sub').textContent = isExamMode ? '考場窗外偷比手勢' : '機台旁圍觀報牌';
+      document.getElementById('bystander-quote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
+
+      // 更新考場內可用道具按鈕
+      const btnFifty = document.getElementById('btn-quiz-fifty');
+      const btnCheat = document.getElementById('btn-quiz-cheat');
+      btnFifty.textContent = `✂️ 50/50 (x${state.items.fifty})`;
+      btnCheat.textContent = `📜 小抄 (x${state.items.cheat})`;
+      btnFifty.disabled = state.items.fifty <= 0;
+      btnCheat.disabled = state.items.cheat <= 0;
+
+      modal.classList.remove('hidden');
+      startQuizTimer();
+    }
+
+    function startQuizTimer() {
+      if (activeTimers.quizInterval) clearInterval(activeTimers.quizInterval);
+      state.quizTimeLeft = 15;
+      const bar = document.getElementById('quiz-timer-bar');
+      const txt = document.getElementById('quiz-timer-text');
+      bar.style.width = '100%';
+      txt.textContent = '15';
+
+      activeTimers.quizInterval = setInterval(() => {
+        if (state.isQuizAnswered) {
+          clearInterval(activeTimers.quizInterval);
+          activeTimers.quizInterval = null;
+          return;
+        }
+        state.quizTimeLeft = Math.max(0, +(state.quizTimeLeft - 0.2).toFixed(1));
+        const sec = Math.ceil(state.quizTimeLeft);
+        txt.textContent = sec;
+        bar.style.width = `${(state.quizTimeLeft / 15) * 100}%`;
+
+        if (Math.abs(state.quizTimeLeft - Math.round(state.quizTimeLeft)) < 0.05 && sec <= 5 && sec > 0) {
+          sfx.tick(true);
+        }
+        if (state.quizTimeLeft <= 0) {
+          clearInterval(activeTimers.quizInterval);
+          activeTimers.quizInterval = null;
+          submitAnswer(-1);
+        }
+      }, 200);
+    }
+
+    function useQuizFifty() {
+      if (state.isQuizAnswered || state.items.fifty <= 0 || !state.currentQuiz) return;
+      state.items.fifty--;
+      sfx.click();
+      updateHUD();
+
+      const wrongIndices = [0, 1, 2, 3].filter(i => i !== state.currentQuiz.ans);
+      wrongIndices.sort(() => Math.random() - 0.5);
+      [wrongIndices[0], wrongIndices[1]].forEach(idx => {
+        const btn = document.getElementById(`opt-btn-${idx}`);
+        btn.disabled = true;
+        btn.classList.add('opacity-25');
+      });
+
+      const btnFifty = document.getElementById('btn-quiz-fifty');
+      btnFifty.textContent = `✂️ 50/50 (x${state.items.fifty})`;
+      btnFifty.disabled = true;
+    }
+
+    function useQuizCheat() {
+      if (state.isQuizAnswered || state.items.cheat <= 0 || !state.currentQuiz) return;
+      state.items.cheat--;
+      sfx.coin();
+      updateHUD();
+
+      const optLetters = ['A', 'B', 'C', 'D'];
+      const ansIdx = state.currentQuiz.ans;
+      document.getElementById(`opt-btn-${ansIdx}`).classList.add('ring-4', 'ring-cyan-300');
+      document.getElementById('bystander-emoji').textContent = '📜';
+      document.getElementById('bystander-name').textContent = '學霸秘傳小抄';
+      document.getElementById('bystander-quote').textContent = `「小抄顯示正確率 99% 的關鍵答案就是【${optLetters[ansIdx]}】！」`;
+
+      const btnCheat = document.getElementById('btn-quiz-cheat');
+      btnCheat.textContent = `📜 小抄 (x${state.items.cheat})`;
+      btnCheat.disabled = true;
+    }
+
+    function submitAnswer(chosenIdx) {
+      // 雙重鎖防護：若已作答過則直接忽略任何連點或逾時回呼
+      if (state.isQuizAnswered || !state.currentQuiz) return;
+      state.isQuizAnswered = true;
+
+      if (activeTimers.quizInterval) {
+        clearInterval(activeTimers.quizInterval);
+        activeTimers.quizInterval = null;
+      }
+
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`opt-btn-${i}`).disabled = true;
+      }
+      document.getElementById('btn-quiz-fifty').disabled = true;
+      document.getElementById('btn-quiz-cheat').disabled = true;
+
+      const quiz = state.currentQuiz;
+      const isCorrect = chosenIdx === quiz.ans;
+      const ch = CHARACTERS.find(c => c.id === state.charId) || CHARACTERS[0];
+      const feedbackEl = document.getElementById('quiz-feedback');
+      const optLetters = ['A', 'B', 'C', 'D'];
+
+      document.getElementById(`opt-btn-${quiz.ans}`).classList.add('ring-4', 'ring-yellow-300');
+      state.totalAnswered++;
+
+      if (isCorrect) {
+        state.totalCorrect++;
+        state.combo++;
+        sfx.correct();
+        updateHUD('happy', '答對歡呼！');
+
+        if (state.exam.active) {
+          state.exam.correctNum++;
+          feedbackEl.className = 'rounded-xl px-2.5 py-1.5 border-2 border-black font-black text-xs sm:text-sm text-center bg-emerald-400 text-black shrink-0';
+          feedbackEl.textContent = `⭕ 考場答對！目前累積答對 ${state.exam.correctNum} / ${state.exam.passNum} 題及格線！`;
+        } else {
+          const basePts = quiz.diff === 2 ? 150 : 120;
+          const comboBonus = Math.min(80, (state.combo - 1) * 20);
+          const earned = Math.min(250, Math.round((basePts + comboBonus) * ch.bonus.scoreMult));
+          addStageAndTotalScore(earned);
+
+          feedbackEl.className = 'rounded-xl px-2.5 py-1.5 border-2 border-black font-black text-xs sm:text-sm text-center bg-emerald-400 text-black shrink-0';
+          feedbackEl.textContent = `⭕ 答對了！階段積分 +${earned} 分！（連勝加成 +${comboBonus}）`;
+          setEventTicker(`⭕ 答對【${quiz.cat}】考題，獲得 +${earned} 分！`);
+        }
+      } else {
+        state.combo = 0;
+        sfx.wrong();
+        const quizBox = document.getElementById('quiz-box');
+        quizBox.classList.add('animate-shake');
+        setTimeout(() => quizBox.classList.remove('animate-shake'), 480);
+
+        if (state.exam.active) {
+          updateHUD('sweat', '考場失誤');
+          feedbackEl.className = 'rounded-xl px-2.5 py-1.5 border-2 border-black font-black text-xs sm:text-sm text-center bg-red-600 text-yellow-200 shrink-0';
+          feedbackEl.textContent = `❌ 考題答錯！正解為 ${optLetters[quiz.ans]}：${quiz.opts[quiz.ans]}`;
+        } else {
+          state.hearts = Math.max(0, state.hearts - 1);
+          updateHUD('shocked', '答錯扣心！');
+          feedbackEl.className = 'rounded-xl px-2.5 py-1.5 border-2 border-black font-black text-xs sm:text-sm text-center bg-red-600 text-yellow-200 shrink-0';
+          feedbackEl.textContent = chosenIdx === -1
+            ? `⏰ 時間到！正解為 ${optLetters[quiz.ans]}：${quiz.opts[quiz.ans]}（扣除 1 顆愛心）`
+            : `❌ 答錯了！正解為 ${optLetters[quiz.ans]}：${quiz.opts[quiz.ans]}（扣除 1 顆愛心）`;
+          setEventTicker(`❌ 【${quiz.cat}】答錯扣除 1 顆愛心！`);
+        }
+      }
+
+      feedbackEl.classList.remove('hidden');
+
+      activeTimers.transitionTimeout = setTimeout(() => {
+        document.getElementById('modal-quiz').classList.add('hidden');
+        state.currentQuiz = null;
+        if (state.exam.active) {
+          handleExamNextStep();
+        } else {
+          if (state.hearts <= 0) {
+            endGame(false);
+          } else {
+            checkThresholdOrFinishTurn();
+          }
+        }
+      }, 1450);
+    }
+
+    /* ==========================================================================
+       10. 階段積分達標 ➔ 升學考／升職考 通知書與連續測驗閉環
+       ========================================================================== */
+    function openExamNoticeModal() {
+      const cfg = MODE_CONFIG[state.mode];
+      const stage = cfg.stages[state.stageIndex];
+      const examNoun = state.mode === 'edu' ? '升學考' : '升職考';
+
+      sfx.fanfare();
+      updateHUD('sweat', `準備${examNoun}`);
+      document.getElementById('exam-notice-title').textContent = `【${stage.examName}】准考通知！`;
+      document.getElementById('exam-notice-desc').textContent =
+        `恭喜你的【${stage.rank}】階段積分已達標！接下來將進入連續 ${stage.examTotal} 題綜合測驗（須答對至少 ${stage.examPass} 題）。通過即可正式晉級下一階段；若未通過將扣除 200 階段積分並退回棋盤重考！`;
+      document.getElementById('modal-exam-notice').classList.remove('hidden');
+    }
+
+    function confirmStartExam() {
+      sfx.click();
+      document.getElementById('modal-exam-notice').classList.add('hidden');
+      const cfg = MODE_CONFIG[state.mode];
+      const stage = cfg.stages[state.stageIndex];
+
+      state.exam = {
+        active: true,
+        currentNum: 1,
+        totalNum: stage.examTotal,
+        passNum: stage.examPass,
+        correctNum: 0
+      };
+
+      const cats = cfg.quizCats;
+      const randomCat = cats[Math.floor(Math.random() * cats.length)];
+      openQuizModal(randomCat, true);
+    }
+
+    function handleExamNextStep() {
+      const cfg = MODE_CONFIG[state.mode];
+      const stage = cfg.stages[state.stageIndex];
+
+      if (state.exam.currentNum < state.exam.totalNum) {
+        state.exam.currentNum++;
+        const cats = cfg.quizCats;
+        const randomCat = cats[Math.floor(Math.random() * cats.length)];
+        openQuizModal(randomCat, true);
+      } else {
+        state.exam.active = false;
+        const passed = state.exam.correctNum >= state.exam.passNum;
+
+        if (passed) {
+          sfx.fanfare();
+          if (state.stageIndex < cfg.stages.length - 1) {
+            state.stageIndex++;
+            state.stageScore = 0;
+            if (state.hearts < state.maxHearts) state.hearts++;
+            const nextStage = cfg.stages[state.stageIndex];
+
+            renderBoard();
+            updateHUD('happy', '金榜題名！');
+            setEventTicker(`🎉 通過【${stage.examName}】！晉級【${nextStage.rank}】並回復 1 顆愛心！`);
+            showToast(`🎉 金榜題名！晉升為【${nextStage.rank}】並回復 1 顆愛心！`);
+            finishTurn();
+          } else {
+            // 通過第 6 階段最終大考 ➔ 破關頒發復古獎狀
+            endGame(true);
+          }
+        } else {
+          // 落榜重考：扣除 200 階段積分並退回棋盤繼續累積
+          sfx.wrong();
+          state.stageScore = Math.max(0, state.stageScore - 200);
+          renderBoard();
+          updateHUD('shocked', '遺憾落榜');
+          const failLabel = state.mode === 'edu' ? '落榜重考' : '留任原職';
+          setEventTicker(`😭 【${failLabel}】答對 ${state.exam.correctNum}/${state.exam.totalNum} 題未達標，扣除 200 階段積分！`);
+          showToast(`😭 【${failLabel}】未達及格標準！扣除 200 階段積分，回棋盤繼續努力！`);
+          finishTurn();
+        }
+      }
+    }
+
+    /* ==========================================================================
+       11. 四大道具操作、街機突發小遊戲（防連打重複觸發）與福利社
+       ========================================================================== */
+    function useBoardItem(type) {
+      if (type === 'fifty' || type === 'cheat') {
+        showToast('💡 「50/50 刪去法」與「學霸小抄」請在答題考場彈窗上方點擊使用！');
+      } else if (type === 'remote') {
+        if (state.items.remote <= 0 || state.isActionLocked) return;
+        sfx.click();
+        document.getElementById('modal-remote').classList.remove('hidden');
+      } else if (type === 'snack') {
+        if (state.items.snack <= 0 || state.hearts >= state.maxHearts) return;
+        state.items.snack--;
+        state.hearts++;
+        sfx.correct();
+        updateHUD('happy', '元氣大增');
+        showToast(`🍗 享用${MODE_CONFIG[state.mode].snackName}，立即回復 1 顆愛心！`);
+      }
+    }
+
+    function closeRemoteModal() {
+      sfx.click();
+      document.getElementById('modal-remote').classList.add('hidden');
+    }
+
+    function executeRemoteDice(steps) {
+      document.getElementById('modal-remote').classList.add('hidden');
+      if (state.items.remote <= 0 || state.isActionLocked) return;
+      state.items.remote--;
+      state.isActionLocked = true;
+      updateHUD('confident', `遙控 ${steps} 步`);
+
+      const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+      state.lastDiceFace = diceFaces[steps - 1];
+      const diceEl = document.getElementById('dice-display');
+      if (diceEl) diceEl.textContent = state.lastDiceFace;
+      movePlayerSteps(steps);
+    }
+
+    function triggerArcadeMinigame() {
+      clearAllTimers();
+      state.isMinigameDone = false;
+
+      const modal = document.getElementById('modal-minigame');
+      const titleEl = document.getElementById('mg-title');
+      const descEl = document.getElementById('mg-desc');
+      const stageEl = document.getElementById('mg-stage');
+      const timerEl = document.getElementById('mg-timer');
+
+      const isEdu = state.mode === 'edu';
+      const gameType = Math.random() < 0.55 ? 'mash' : 'memory';
+      modal.classList.remove('hidden');
+
+      if (gameType === 'mash') {
+        titleEl.textContent = isEdu ? '👊 校門口不良少年收保護費！' : '🕵️ 競爭對手派商業間諜挖角！';
+        descEl.textContent = '限時 5 秒內瘋狂連打按鈕集滿能量，甩開糾纏賺取 +200 階段積分！';
+
+        let taps = 0;
+        const targetTaps = state.charId === 'aming' ? 16 : 20;
+
+        stageEl.innerHTML = `
+          <div class="w-full h-6 bg-slate-800 rounded-full border-3 border-white overflow-hidden">
+            <div id="mash-bar" class="h-full bg-gradient-to-r from-yellow-400 to-red-500 transition-all duration-75" style="width: 0%;"></div>
+          </div>
+          <div id="mash-count" class="text-sm font-black text-yellow-300">能量集氣：0 / ${targetTaps}</div>
+          <button id="btn-mash-action" class="arcade-round-btn bg-red-600 text-yellow-300 font-black text-xl px-8 py-4 arcade-stroke-sm">
+            🔥 瘋狂連打！
+          </button>
+        `;
+
+        let timeLeft = 5.0;
+        timerEl.textContent = `剩餘時間：${timeLeft.toFixed(1)} 秒`;
+
+        document.getElementById('btn-mash-action').onclick = () => {
+          if (state.isMinigameDone) return;
+          taps++;
+          sfx.click();
+          const pct = Math.min(100, (taps / targetTaps) * 100);
+          document.getElementById('mash-bar').style.width = `${pct}%`;
+          document.getElementById('mash-count').textContent = `能量集氣：${taps} / ${targetTaps}`;
+          if (taps >= targetTaps) {
+            resolveMinigame(true);
+          }
+        };
+
+        activeTimers.minigameInterval = setInterval(() => {
+          if (state.isMinigameDone) {
+            clearInterval(activeTimers.minigameInterval);
+            activeTimers.minigameInterval = null;
+            return;
+          }
+          timeLeft = Math.max(0, +(timeLeft - 0.1).toFixed(1));
+          timerEl.textContent = `剩餘時間：${timeLeft.toFixed(1)} 秒`;
+          if (timeLeft <= 0) {
+            resolveMinigame(taps >= targetTaps);
+          }
+        }, 100);
+      } else {
+        titleEl.textContent = isEdu ? '🃏 教官突擊檢查書包！' : '💼 機密標案快速歸檔！';
+        descEl.textContent = '限時 8 秒內翻出所有成對圖案，過關獎勵 +200 階段積分！';
+
+        const icons = ['🧋', '🎮', '📚'];
+        const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+        let flipped = [];
+        let matched = 0;
+
+        stageEl.innerHTML = `
+          <div class="grid grid-cols-3 gap-2.5 w-full max-w-xs">
+            ${deck.map((ic, idx) => `
+              <button id="mem-card-${idx}" data-icon="${ic}" class="arcade-btn h-16 bg-indigo-600 text-2xl font-black rounded-xl flex items-center justify-center">
+                ❓
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        let timeLeft = 8.0;
+        timerEl.textContent = `剩餘時間：${timeLeft.toFixed(1)} 秒`;
+
+        activeTimers.minigameInterval = setInterval(() => {
+          if (state.isMinigameDone) {
+            clearInterval(activeTimers.minigameInterval);
+            activeTimers.minigameInterval = null;
+            return;
+          }
+          timeLeft = Math.max(0, +(timeLeft - 0.1).toFixed(1));
+          timerEl.textContent = `剩餘時間：${timeLeft.toFixed(1)} 秒`;
+          if (timeLeft <= 0) {
+            resolveMinigame(matched === 3);
+          }
+        }, 100);
+
+        deck.forEach((ic, idx) => {
+          const cardBtn = document.getElementById(`mem-card-${idx}`);
+          cardBtn.onclick = () => {
+            if (state.isMinigameDone || flipped.length >= 2 || cardBtn.dataset.done === '1' || flipped.includes(idx)) return;
+            sfx.click();
+            cardBtn.textContent = ic;
+            cardBtn.classList.replace('bg-indigo-600', 'bg-yellow-300');
+            flipped.push(idx);
+
+            if (flipped.length === 2) {
+              const [a, b] = flipped;
+              const btnA = document.getElementById(`mem-card-${a}`);
+              const btnB = document.getElementById(`mem-card-${b}`);
+              if (btnA.dataset.icon === btnB.dataset.icon) {
+                btnA.dataset.done = '1';
+                btnB.dataset.done = '1';
+                btnA.classList.replace('bg-yellow-300', 'bg-emerald-400');
+                btnB.classList.replace('bg-yellow-300', 'bg-emerald-400');
+                matched++;
+                flipped = [];
+                sfx.correct();
+                if (matched === 3) {
+                  setTimeout(() => resolveMinigame(true), 220);
+                }
+              } else {
+                setTimeout(() => {
+                  if (state.isMinigameDone) return;
+                  btnA.textContent = '❓';
+                  btnB.textContent = '❓';
+                  btnA.classList.replace('bg-yellow-300', 'bg-indigo-600');
+                  btnB.classList.replace('bg-yellow-300', 'bg-indigo-600');
+                  flipped = [];
+                }, 340);
+              }
+            }
+          };
+        });
+      }
+    }
+
+    function resolveMinigame(success) {
+      if (state.isMinigameDone) return;
+      state.isMinigameDone = true;
+
+      if (activeTimers.minigameInterval) {
+        clearInterval(activeTimers.minigameInterval);
+        activeTimers.minigameInterval = null;
+      }
+
+      document.getElementById('modal-minigame').classList.add('hidden');
+      if (success) {
+        addStageAndTotalScore(200);
+        sfx.correct();
+        updateHUD('happy', '危機化解！');
+        setEventTicker('⚡ 成功化解街機突發危機，階段積分 +200 分！');
+        showToast('⚡ 漂亮過關！成功化解危機，階段積分 +200 分！');
+        checkThresholdOrFinishTurn();
+      } else {
+        sfx.wrong();
+        state.hearts = Math.max(0, state.hearts - 1);
+        updateHUD('shocked', '慘遭修理');
+        setEventTicker('💥 突發危機挑戰失敗，扣除 1 顆體力愛心！');
+        showToast('💥 挑戰失敗！扣除 1 顆體力愛心！');
+        finishTurn();
+      }
+    }
+
+    function openShopModal() {
+      const cfg = MODE_CONFIG[state.mode];
+      document.getElementById('shop-title').textContent = cfg.shopTitle;
+      if (state.hearts < state.maxHearts) {
+        state.hearts++;
+        sfx.correct();
+        showToast(`❤️ 進入補給站休息，免費回復 1 顆愛心！`);
+      }
+      document.getElementById('shop-current-score').textContent = state.totalScore.toLocaleString();
+      updateHUD('happy', '補給中');
+      document.getElementById('modal-shop').classList.remove('hidden');
+    }
+
+    function buyShopItem(item, cost) {
+      if (state.totalScore < cost) {
+        sfx.wrong();
+        showToast('❌ 總積分不足，老闆娘不給賒帳喔！');
+        return;
+      }
+      state.totalScore -= cost;
+      state.items[item]++;
+      sfx.coin();
+      document.getElementById('shop-current-score').textContent = state.totalScore.toLocaleString();
+      updateHUD('happy', '購買成功');
+      showToast('✅ 購買成功！道具已放入下方隨身背包！');
+    }
+
+    function closeShopModal() {
+      sfx.click();
+      document.getElementById('modal-shop').classList.add('hidden');
+      finishTurn();
+    }
+
+    /* ==========================================================================
+       12. 結算證書與 LocalStorage 高分榜圖鑑
+       ========================================================================== */
+    function endGame(isVictory) {
+      clearAllTimers();
+      state.isActionLocked = false;
+      state.exam.active = false;
+
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-gameover').classList.remove('hidden');
+
+      const ch = CHARACTERS.find(c => c.id === state.charId) || CHARACTERS[0];
+      const cfg = MODE_CONFIG[state.mode];
+      const finalRank = cfg.stages[state.stageIndex].rank;
+      const acc = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+
+      let grade = 'C';
+      let comment = '革命尚未成功，請繼續挑戰 1000 題百科！';
+      if (isVictory && acc >= 85) {
+        grade = 'S';
+        comment = '博古通今！從民國元年到民國115年無所不知的傳奇大師！';
+      } else if (isVictory || state.stageIndex >= 4) {
+        grade = 'A';
+        comment = '學貫中西、商戰無敵，全場圍觀群眾為你歡呼！';
+      } else if (state.stageIndex >= 2) {
+        grade = 'B';
+        comment = '表現穩健，下次別再輕易相信圍觀路人亂報明牌啦！';
+      }
+
+      document.getElementById('cert-badge').textContent = isVictory
+        ? '★ 全破榮耀 • 民國教育委員會最高認證 ★'
+        : '★ 挑戰結算 • 民國教育委員會結業證明 ★';
+      document.getElementById('cert-title').textContent = cfg.certTitle;
+      document.getElementById('cert-player').textContent = `${ch.faces.happy} ${ch.name}`;
+      document.getElementById('cert-rank').textContent = `第 ${state.stageIndex + 1} 階段・${finalRank}`;
+      document.getElementById('cert-accuracy').textContent = `答對 ${state.totalCorrect} / ${state.totalAnswered} 題 (${acc}%)`;
+      document.getElementById('cert-score').textContent = `${state.totalScore.toLocaleString()} 分`;
+      document.getElementById('cert-comment').textContent = comment;
+      document.getElementById('cert-grade-stamp').textContent = grade;
+
+      if (isVictory) sfx.fanfare();
+      else sfx.wrong();
+
+      saveGameRecord({
+        player: ch.name,
+        rank: finalRank,
+        score: state.totalScore,
+        grade
+      });
+    }
+
+    function saveGameRecord(record) {
+      try {
+        const raw = localStorage.getItem('minguo_1000_records');
+        const data = raw ? JSON.parse(raw) : { leaderboard: [], unlockedRanks: [] };
+
+        data.leaderboard.push(record);
+        data.leaderboard.sort((a, b) => b.score - a.score);
+        data.leaderboard = data.leaderboard.slice(0, 5);
+
+        if (!data.unlockedRanks.includes(record.rank)) {
+          data.unlockedRanks.push(record.rank);
+        }
+
+        localStorage.setItem('minguo_1000_records', JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function openRecordsModal() {
+      sfx.click();
+      let data = { leaderboard: [], unlockedRanks: [] };
+      try {
+        const raw = localStorage.getItem('minguo_1000_records');
+        if (raw) data = JSON.parse(raw);
+      } catch (e) {}
+
+      const allRanks = [
+        ...MODE_CONFIG.edu.stages.map(s => s.rank),
+        ...MODE_CONFIG.biz.stages.map(s => s.rank)
+      ];
+      document.getElementById('records-badges').innerHTML = allRanks.map(r => {
+        const unlocked = data.unlockedRanks.includes(r);
+        return `
+          <div class="p-2 rounded-lg border-2 ${unlocked ? 'bg-amber-300 text-black border-black font-black' : 'bg-slate-800 text-slate-500 border-slate-700'}">
+            ${unlocked ? '🏅' : '🔒'} ${r}
+          </div>
+        `;
+      }).join('');
+
+      const lbEl = document.getElementById('records-leaderboard');
+      if (data.leaderboard.length === 0) {
+        lbEl.innerHTML = '<div class="text-slate-400 text-center py-4">尚無破關紀錄，快投幣挑戰 1000 題庫吧！</div>';
+      } else {
+        lbEl.innerHTML = data.leaderboard.map((item, idx) => `
+          <div class="bg-slate-800 p-2.5 rounded-lg border border-slate-600 flex items-center justify-between">
+            <div>
+              <span class="text-yellow-300 font-black mr-1.5">#${idx + 1}</span>
+              <span class="font-black text-white">${item.player}</span>
+              <span class="text-slate-400 ml-1">(${item.rank})</span>
+            </div>
+            <div class="font-black text-emerald-300">${item.score.toLocaleString()} 分 [${item.grade}]</div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('modal-records').classList.remove('hidden');
+    }
+
+    function closeRecordsModal() {
+      sfx.click();
+      document.getElementById('modal-records').classList.add('hidden');
+    }
+
+    function shareCertificate() {
+      const rank = document.getElementById('cert-rank').textContent;
+      const score = document.getElementById('cert-score').textContent;
+      const grade = document.getElementById('cert-grade-stamp').textContent;
+      const text = `🕹️ 我在《民國教育委員會 1000題完全版》獲得【${grade}級認證】，晉升為「${rank}」，總累計積分 ${score}！`;
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 證書戰績已複製，快貼給朋友炫耀吧！');
+      } catch (e) {
+        showToast('📋 複製完成！');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function resetToTitle() {
+      clearAllTimers();
+      sfx.click();
+      document.getElementById('screen-gameover').classList.add('hidden');
+      document.getElementById('screen-title').classList.remove('hidden');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('arcade-toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    window.onload = function () {
+      renderCharacterCards();
+    };
+  </script>
+</body>
+</html>
