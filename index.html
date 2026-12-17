@@ -123,6 +123,26 @@
         gap: 6px;
       }
     }
+    /* 介面優化：焦點可見、減少動態、手機首屏壓縮 */
+    button:focus-visible, [onclick]:focus-visible {
+      outline: 3px solid #facc15;
+      outline-offset: 2px;
+    }
+    #event-ticker {
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.45;
+      min-height: 2.2em;
+      display: flex;
+      align-items: center;
+    }
+    @media (max-width: 639px) {
+      #screen-title h1 { font-size: 1.9rem; }
+      .board-grid-16 { grid-template-rows: repeat(5, minmax(60px, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-coin, .animate-float, .animate-dice, .animate-shake { animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -150,6 +170,12 @@
       </button>
       <button onclick="toggleCRT()" class="hidden sm:inline-block arcade-btn bg-purple-400 text-black text-xs font-black px-2.5 py-1 rounded-lg">
         📺 CRT
+      </button>
+      <button onclick="confirmRestart()" class="arcade-btn bg-orange-400 text-black text-xs font-black px-2.5 py-1 rounded-lg" title="以目前路線與選手重新開始">
+        🔄 重開
+      </button>
+      <button onclick="confirmReturnHome()" class="arcade-btn bg-rose-400 text-black text-xs font-black px-2.5 py-1 rounded-lg" title="回到首頁選擇路線與選手">
+        🏠 首頁
       </button>
     </div>
   </header>
@@ -228,7 +254,7 @@
       </div>
 
       <!-- 投幣開始 -->
-      <div class="text-center pt-1">
+      <div class="text-center pt-1 sticky bottom-2 z-20">
         <button onclick="insertCoinAndStart()" class="arcade-btn w-full sm:w-auto bg-gradient-to-r from-red-600 via-amber-400 to-red-600 text-black font-black text-xl sm:text-2xl px-10 py-3.5 rounded-2xl animate-coin">
           🪙 INSERT COIN・投幣開始挑戰！
         </button>
@@ -292,7 +318,7 @@
 
       <!-- 底部事件紀錄條 & 四大戰術道具列 -->
       <div class="bg-slate-900/95 rounded-2xl p-2 comic-box-sm border-slate-600 space-y-1.5 shrink-0">
-        <div id="event-ticker" class="bg-black/75 text-yellow-200 text-xs font-black px-3 py-1 rounded-lg border border-yellow-400/40 truncate">
+        <div id="event-ticker" class="bg-black/75 text-yellow-200 text-xs font-black px-3 py-1.5 rounded-lg border border-yellow-400/40">
           📢 歡迎來到民國教育委員會！點擊棋盤中央【擲骰前進】開始累積積分！
         </div>
 
@@ -613,7 +639,7 @@
   </div>
 
   <!-- 全域訊息通知 Toast -->
-  <div id="arcade-toast" class="hidden fixed top-14 left-1/2 transform -translate-x-1/2 z-[100] bg-yellow-300 text-black font-black px-4 py-2 rounded-xl border-4 border-black shadow-2xl text-xs sm:text-sm text-center max-w-[92vw]"></div>
+  <div id="arcade-toast" class="hidden fixed bottom-28 sm:bottom-24 left-1/2 transform -translate-x-1/2 z-[100] pointer-events-none bg-yellow-300 text-black font-black px-4 py-2 rounded-xl border-4 border-black shadow-2xl text-xs sm:text-sm text-center max-w-[92vw]"></div>
 
   <script>
     /* ==========================================================================
@@ -2339,8 +2365,28 @@
     function resetToTitle() {
       clearAllTimers();
       sfx.click();
+      ['modal-quiz', 'modal-exam-notice', 'modal-remote', 'modal-minigame', 'modal-shop', 'modal-records'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('screen-game').classList.add('hidden');
       document.getElementById('screen-gameover').classList.add('hidden');
       document.getElementById('screen-title').classList.remove('hidden');
+      window.scrollTo({ top: 0 });
+    }
+
+    function isGameInProgress() {
+      return !document.getElementById('screen-game').classList.contains('hidden');
+    }
+
+    function confirmReturnHome() {
+      if (isGameInProgress() && !window.confirm('要回首頁嗎？目前這局進度將不會保留。')) return;
+      resetToTitle();
+    }
+
+    function confirmRestart() {
+      if (!isGameInProgress()) { showToast('🪙 先在首頁選好路線與選手，投幣開始吧！'); return; }
+      if (!window.confirm('要以目前路線與選手重新開始嗎？目前這局進度將不會保留。')) return;
+      insertCoinAndStart();
     }
 
     let toastTimeout = null;
