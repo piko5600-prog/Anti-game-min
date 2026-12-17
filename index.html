@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e1b4b" />
-  <link id="pwa-manifest" rel="manifest" />
+  <link id="pwa-manifest" rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <title>民國教育委員會：懷舊重製版（1,000題無重複完全版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -646,33 +648,12 @@
        1. PWA 動態 Manifest 與 Service Worker 安全離線支援
        ========================================================================== */
     (function setupPWA() {
+      // 實體 PWA：manifest.webmanifest + sw.js（離線安裝）
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#1e1b4b"/><circle cx="256" cy="256" r="200" fill="#fde047" stroke="#000" stroke-width="20"/><text x="256" y="295" font-size="180" font-weight="900" text-anchor="middle" fill="#dc2626" font-family="sans-serif">民</text></svg>`;
-        const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
-        const manifestData = {
-          name: "民國教育委員會：懷舊重製版",
-          short_name: "民國教育委員會",
-          start_url: "./",
-          display: "standalone",
-          background_color: "#090d16",
-          theme_color: "#1e1b4b",
-          icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
-        };
-        const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-        const el = document.getElementById('pwa-manifest');
-        if (el) el.setAttribute('href', URL.createObjectURL(blob));
-
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-          const swCode = `
-            const CACHE = 'minguo-quiz-v1';
-            self.addEventListener('install', e => self.skipWaiting());
-            self.addEventListener('activate', e => e.waitUntil(clients.claim()));
-            self.addEventListener('fetch', e => {
-              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+          });
         }
       } catch (e) {}
     })();
