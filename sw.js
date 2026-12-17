@@ -1,8 +1,11 @@
 // 民國教育委員會：懷舊重製版（1,000題無重複完全版） — 離線快取
-const CACHE_NAME = 'minguo-quiz-v2';
+const CACHE_NAME = 'minguo-quiz-v3';
 const CORE_ASSETS = ['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(async (cache) => { await cache.addAll(CORE_ASSETS); // 外部 CDN 一併預快取，離線首次開啟版面才不會跑掉（失敗不影響安裝）
+        try { await cache.add('https://cdn.tailwindcss.com'); } catch (e) {}
+        try { await cache.add('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap'); } catch (e) {}
+      }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
