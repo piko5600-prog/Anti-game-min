@@ -1671,7 +1671,9 @@
       document.getElementById('quiz-bank-status-mobile').textContent = statusText;
 
       document.getElementById('quiz-category').textContent = `📚 ${quiz.cat}`;
-      document.getElementById('quiz-era').textContent = `[${quiz.era}]`;
+      const correctOptText = quiz.opts[quiz.ans] || '';
+      const eraLabel = (quiz.era && correctOptText.includes(quiz.era)) ? '紀年換算' : quiz.era;
+      document.getElementById('quiz-era').textContent = `[${eraLabel}]`;
       document.getElementById('quiz-question-text').textContent = quiz.q;
       document.getElementById('quiz-feedback').classList.add('hidden');
 
@@ -1699,7 +1701,7 @@
       ];
       document.getElementById('bystander-emoji').textContent = bystander.emoji;
       document.getElementById('bystander-name').textContent = bystander.name;
-      document.getElementById('bystander-sub').textContent = isExamMode ? '考場窗外偷比手勢' : '圍觀路人報明牌';
+      document.getElementById('bystander-sub').textContent = isExamMode ? '考場窗外偷比手勢（明牌不一定準）' : '圍觀路人報明牌（明牌不一定準）';
       document.getElementById('bystander-quote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
 
       const btnFifty = document.getElementById('btn-quiz-fifty');
@@ -1925,6 +1927,7 @@
             state.stageScore = 0;
             if (state.hearts < state.maxHearts) state.hearts++;
             const nextStage = cfg.stages[state.stageIndex];
+            unlockRank(nextStage.rank);
 
             renderBoard();
             updateHUD('happy', '金榜題名！');
@@ -2238,6 +2241,18 @@
         score: state.totalScore,
         grade
       });
+    }
+
+    function unlockRank(rank) {
+      try {
+        const raw = localStorage.getItem('minguo_1000_records');
+        const data = raw ? JSON.parse(raw) : { leaderboard: [], unlockedRanks: [] };
+        if (!Array.isArray(data.unlockedRanks)) data.unlockedRanks = [];
+        if (!data.unlockedRanks.includes(rank)) {
+          data.unlockedRanks.push(rank);
+          localStorage.setItem('minguo_1000_records', JSON.stringify(data));
+        }
+      } catch (e) {}
     }
 
     function saveGameRecord(record) {
