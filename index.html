@@ -214,7 +214,7 @@
               <span class="bg-yellow-300 text-black text-[10px] font-black px-2 py-0.5 rounded border border-black">學生升學路線</span>
             </div>
             <p class="text-xs text-slate-200 font-bold mt-1">
-              小學一年級 ➔ 國中聯考 ➔ 高中聯考 ➔ 大學聯考 ➔ 研究所碩士 ➔ 博士學位頒授
+              小學生 ➔ 國中生 ➔ 高中生 ➔ 大學生 ➔ 碩士生 ➔ 博士生
             </p>
             <div class="mt-1.5 flex flex-wrap gap-1 text-[10px] font-black">
               <span class="bg-indigo-700 px-1.5 py-0.5 rounded">國語文學</span>
@@ -275,7 +275,7 @@
             <div>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span id="hud-player-name" class="font-black text-sm sm:text-base text-white">熱血阿明</span>
-                <span id="hud-rank-badge" class="bg-pink-600 text-white text-[11px] font-black px-2 py-0.5 rounded border border-black">第1階段：小學一年級</span>
+                <span id="hud-rank-badge" class="bg-pink-600 text-white text-[11px] font-black px-2 py-0.5 rounded border border-black">第1階段：小學生</span>
                 <span id="hud-double-badge" class="hidden bg-emerald-400 text-black text-[10px] font-black px-1.5 py-0.5 rounded border border-black">✨ 雙倍積分啟動中</span>
                 <span id="hud-combo-badge" class="hidden bg-amber-400 text-black text-[10px] font-black px-1.5 py-0.5 rounded border border-black">🔥 2連勝</span>
               </div>
@@ -303,7 +303,7 @@
         <!-- 階段積分門檻進度條 -->
         <div class="space-y-1">
           <div class="flex items-center justify-between text-[11px] sm:text-xs font-black">
-            <span id="hud-stage-goal-label" class="text-yellow-300">🎯 小學一年級升學考門檻（小學畢業聯考）：0 / 300 分</span>
+            <span id="hud-stage-goal-label" class="text-yellow-300">🎯 小學生升學考門檻（小學畢業聯考）：0 / 300 分</span>
             <span id="hud-stage-exam-info" class="text-cyan-300">及格標準：3 題答對 2 題</span>
           </div>
           <div class="w-full h-3.5 bg-black rounded-full border-2 border-slate-600 overflow-hidden relative">
@@ -366,7 +366,7 @@
           </div>
           <div class="flex justify-between border-b border-slate-300 pb-1">
             <span class="text-slate-600">最終認證階級：</span>
-            <span id="cert-rank" class="font-black text-indigo-800">第 6 階段・博士學位頒授</span>
+            <span id="cert-rank" class="font-black text-indigo-800">第 6 階段・博士生</span>
           </div>
           <div class="flex justify-between border-b border-slate-300 pb-1">
             <span class="text-slate-600">1,000題無重複答題戰績：</span>
@@ -975,8 +975,8 @@
         );
       });
 
-      // 民國 1 年 ～ 民國 115 年 紀年雙向換算題庫 (115 題全不重複)
-      const YEAR_CATS = ['數理自然', '國語文學', '台灣常識', '財務會計', '投資理財'];
+      // 民國 1 年 ～ 民國 115 年 紀年換算題庫：每年一題（雙向交替），只歸歷史地理／台灣常識，避免分類名實不符
+      const YEAR_CATS = ['歷史地理', '台灣常識'];
       for (let roc = 1; roc <= 115; roc++) {
         const ad = 1911 + roc;
         const cat = YEAR_CATS[roc % YEAR_CATS.length];
@@ -1162,7 +1162,7 @@
       ];
       TW_COUNTIES.forEach(([county, specialty], i) => {
         const wrongs = [TW_COUNTIES[(i + 4) % TW_COUNTIES.length][1], TW_COUNTIES[(i + 9) % TW_COUNTIES.length][1], TW_COUNTIES[(i + 14) % TW_COUNTIES.length][1]];
-        pushUniqueQuestion('歷史地理', '台灣地理', `下列哪一組是${county}最具代表性的名產或景點？`, [specialty, ...wrongs], 0, 1);
+        pushUniqueQuestion('台灣常識', '台灣地理', `下列哪一組是${county}最具代表性的名產或景點？`, [specialty, ...wrongs], 0, 1);
       });
 
       // 數理自然：計算題
@@ -1214,7 +1214,7 @@
         ['下列哪一項是預防流感最有效的方法？','每年接種流感疫苗',['多喝熱水','戴兩層口罩睡覺','吃維生素 C 糖果']]
       ];
       HEALTH.forEach(([q, a, w]) => pushCalc('健康教育', '健康常識', q, a, w));
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 24; i++) {
         const kg = 50 + i * 2, cm = 160 + (i % 5) * 5, m = cm / 100;
         const bmi = Math.round(kg / (m * m) * 10) / 10;
         pushCalc('健康教育', '健康計算', `身高 ${cm} 公分、體重 ${kg} 公斤，BMI（體重÷身高公尺²）約是多少？`, bmi, [Math.round((bmi + 2.1) * 10) / 10, Math.round((bmi - 1.8) * 10) / 10, Math.round((bmi + 4.5) * 10) / 10], 2);
@@ -1271,7 +1271,7 @@
       TAIWAN.forEach(([q, a, w]) => pushCalc('台灣常識', '台灣生活', q, a, w));
 
       // 商業談判與職場：情境計算
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 28; i++) {
         const price = 1000 + i * 250, off = [5, 10, 15, 20][i % 4];
         pushCalc('商業談判', '報價計算', `商品定價 ${price.toLocaleString()} 元，談判後給予 ${off}％ 折扣，成交價是多少元？`, (price * (100 - off) / 100).toLocaleString() + ' 元', [(price * (100 - off - 5) / 100).toLocaleString() + ' 元', (price - off * 10).toLocaleString() + ' 元', price.toLocaleString() + ' 元']);
       }
@@ -1279,19 +1279,19 @@
         const qty = 120 + i * 30, unit = 45 + (i % 6) * 5;
         pushCalc('商業談判', '訂單計算', `客戶訂購 ${qty} 件商品，每件 ${unit} 元，訂單總金額是多少元？`, (qty * unit).toLocaleString() + ' 元', [(qty * (unit + 5)).toLocaleString() + ' 元', ((qty + 10) * unit).toLocaleString() + ' 元', (qty * unit - 1000).toLocaleString() + ' 元']);
       }
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i < 30; i++) {
         const salary = 36000 + i * 2000, hours = 160;
         const hourly = Math.round(salary / hours);
         pushCalc('職場生存', '薪資計算', `月薪 ${salary.toLocaleString()} 元、每月工時約 ${hours} 小時，平均時薪約多少元？`, hourly + ' 元', [(hourly + 25) + ' 元', (hourly - 20) + ' 元', Math.round(salary / 100) + ' 元']);
       }
-      for (let i = 0; i < 14; i++) {
-        const start = 9 + (i % 4), dur = 45 + (i % 4) * 15;
+      for (let i = 0; i < 22; i++) {
+        const start = 9 + (i % 6), dur = 30 + (i % 5) * 15;
         const endH = start + Math.floor(dur / 60), endM = dur % 60;
         pushCalc('職場生存', '時間管理', `會議 ${start}:00 開始，預計進行 ${dur} 分鐘，幾點結束？`, `${endH}:${String(endM).padStart(2, '0')}`, [`${endH + 1}:${String(endM).padStart(2, '0')}`, `${start}:${String((dur + 15) % 60).padStart(2, '0')}`, `${endH}:${String((endM + 30) % 60).padStart(2, '0')}`]);
       }
 
       // 財務會計與投資理財：計算題
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 30; i++) {
         const rev = 500 + i * 50, cost = Math.round(rev * (0.55 + (i % 4) * 0.05));
         const margin = Math.round((rev - cost) / rev * 100);
         pushCalc('財務會計', '財報計算', `公司營收 ${rev} 萬元、營業成本 ${cost} 萬元，毛利率約是多少？`, margin + '％', [(margin + 5) + '％', (margin - 4) + '％', Math.round(cost / rev * 100) + '％'], 2);
@@ -1305,7 +1305,7 @@
         const amt = 100000 + i * 50000, rate = [1, 1.5, 2, 2.5][i % 4];
         pushCalc('財務會計', '利息計算', `存款 ${amt.toLocaleString()} 元、年利率 ${rate}％，一年利息是多少元？`, (amt * rate / 100).toLocaleString() + ' 元', [(amt * (rate + 0.5) / 100).toLocaleString() + ' 元', (amt * rate / 1000).toLocaleString() + ' 元', (amt / 10).toLocaleString() + ' 元']);
       }
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 30; i++) {
         const price = 60 + i * 15, eps = [3, 4, 5, 6][i % 4];
         pushCalc('投資理財', '估值計算', `股價 ${price} 元、每股盈餘（EPS）${eps} 元，本益比是多少倍？`, (price / eps) + ' 倍', [(price / eps + 3) + ' 倍', (price / eps - 2) + ' 倍', (price * eps) + ' 倍'], 2);
       }
@@ -1320,7 +1320,7 @@
       }
 
       // 行銷趨勢：指標計算
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i < 26; i++) {
         const imp = 10000 + i * 5000, clicks = Math.round(imp * [0.02, 0.03, 0.04, 0.05][i % 4]);
         const ctr = Math.round(clicks / imp * 1000) / 10;
         pushCalc('行銷趨勢', '廣告計算', `廣告曝光 ${imp.toLocaleString()} 次、點擊 ${clicks.toLocaleString()} 次，點閱率（CTR）是多少？`, ctr + '％', [(ctr + 1.5) + '％', (ctr - 1) + '％', (ctr * 10) + '％'], 2);
@@ -1359,20 +1359,6 @@
         ['台灣原住民族目前官方認定共有幾族？','16 族',['9 族','12 族','20 族']]
       ];
       INDUSTRY.forEach(([q, a, w]) => pushCalc('產業史話', '產業常識', q, a, w));
-
-      // 紀年換算補齊：另一方向（與既有 115 題互補，內容不重複）
-      for (let roc = 1; roc <= 115; roc++) {
-        const ad = 1911 + roc;
-        const cat = YEAR_CATS[(roc + 2) % YEAR_CATS.length];
-        if (roc % 2 === 1) {
-          pushUniqueQuestion(cat, `民國${roc}年`, `【紀年換算】西元 ${ad} 年換算成中華民國紀年，是民國多少年？`,
-            [`民國 ${roc} 年`, `民國 ${roc - 1} 年`, `民國 ${roc + 1} 年`, `民國 ${roc + 10} 年`], 0, 1);
-        } else {
-          pushUniqueQuestion(cat, `民國${roc}年`, `【紀年換算】民國 ${roc} 年對應的西元年份是哪一年？（公式：民國年 + 1911 = 西元年）`,
-            [`西元 ${ad} 年`, `西元 ${ad - 1} 年`, `西元 ${ad + 1} 年`, `西元 ${ad - 10} 年`], 0, 1);
-        }
-      }
-
 
       // 第二波數據表題庫（各分類補齊，避免以通用計算題充數）
       const EXTRA_TABLES = {
@@ -1560,12 +1546,13 @@
         });
       });
 
-      // 最後補齊：以不重複的計算題補足至 1,000 題
+      // 最後補齊：以不重複的計算題補足至 1,000 題，只回填適合計算題的分類，避免分類名實不符
+      const FILLER_CATS = ['數理自然', '財務會計', '投資理財', '行銷趨勢', '商業談判'];
       let fillerSeed = 0;
       while (MASTER_QUESTION_BANK.length < 1000 && fillerSeed < 5000) {
         fillerSeed++;
         const a = 37 + fillerSeed * 7, b = 11 + (fillerSeed % 13);
-        const cat = ALL_CATS[fillerSeed % ALL_CATS.length];
+        const cat = FILLER_CATS[fillerSeed % FILLER_CATS.length];
         pushCalc(cat, '綜合計算', `【綜合計算】${a} + ${b} × 3 ＝ ？（先乘除後加減）`, a + b * 3, [a + b * 3 + 10, (a + b) * 3, a + b + 3], 1);
       }
     })();
@@ -1614,12 +1601,12 @@
         shopTitle: '🏪 學校福利社補給站',
         certTitle: '教育委員會榮譽博士學位證書',
         stages: [
-          { rank: '小學一年級', threshold: 300, examName: '小學畢業聯考', examTotal: 3, examPass: 2 },
-          { rank: '國中聯考', threshold: 800, examName: '高中聯考入學試', examTotal: 3, examPass: 2 },
-          { rank: '高中聯考', threshold: 1500, examName: '大學聯考入學試', examTotal: 3, examPass: 2 },
-          { rank: '大學聯考', threshold: 2400, examName: '研究所碩士甄試', examTotal: 3, examPass: 2 },
-          { rank: '研究所碩士', threshold: 3500, examName: '博士學位資格考', examTotal: 3, examPass: 2 },
-          { rank: '博士學位頒授', threshold: 5000, examName: '終極博士論文口試', examTotal: 3, examPass: 2 }
+          { rank: '小學生', threshold: 300, examName: '小學畢業聯考', examTotal: 3, examPass: 2 },
+          { rank: '國中生', threshold: 800, examName: '高中聯考入學試', examTotal: 3, examPass: 2 },
+          { rank: '高中生', threshold: 1500, examName: '大學聯考入學試', examTotal: 3, examPass: 2 },
+          { rank: '大學生', threshold: 2400, examName: '研究所碩士甄試', examTotal: 3, examPass: 2 },
+          { rank: '碩士生', threshold: 3500, examName: '博士學位資格考', examTotal: 3, examPass: 2 },
+          { rank: '博士生', threshold: 5000, examName: '終極博士論文口試', examTotal: 3, examPass: 2 }
         ],
         quizCats: ['國語文學', '歷史地理', '數理自然', '健康教育', '影視流行', '台灣常識'],
         tiles: [
@@ -1713,6 +1700,7 @@
       isMinigameDone: false,
       currentQuiz: null,
       quizTimeLeft: 15,
+      quizPauseUntil: 0,
       lastDiceFace: '🎲',
       exam: {
         active: false,
@@ -2208,6 +2196,7 @@
     function startQuizTimer() {
       if (activeTimers.quizInterval) clearInterval(activeTimers.quizInterval);
       state.quizTimeLeft = 15;
+      state.quizPauseUntil = 0;
       const bar = document.getElementById('quiz-timer-bar');
       const txt = document.getElementById('quiz-timer-text');
       bar.style.width = '100%';
@@ -2219,6 +2208,7 @@
           activeTimers.quizInterval = null;
           return;
         }
+        if (Date.now() < state.quizPauseUntil) return; // 使用道具後倒數暫停中
         state.quizTimeLeft = Math.max(0, +(state.quizTimeLeft - 0.2).toFixed(1));
         const sec = Math.ceil(state.quizTimeLeft);
         txt.textContent = sec;
@@ -2233,6 +2223,11 @@
           submitAnswer(-1);
         }
       }, 200);
+    }
+
+    function pauseQuizTimer(seconds = 3) {
+      state.quizPauseUntil = Math.max(state.quizPauseUntil || 0, Date.now()) + seconds * 1000;
+      showToast(`⏸️ 使用道具，倒數暫停 ${seconds} 秒！`);
     }
 
     function useQuizFifty() {
@@ -2252,6 +2247,7 @@
       const btnFifty = document.getElementById('btn-quiz-fifty');
       btnFifty.textContent = `✂️ 50/50 (x${state.items.fifty})`;
       btnFifty.disabled = true;
+      pauseQuizTimer(3);
     }
 
     function useQuizCheat() {
@@ -2270,6 +2266,7 @@
       const btnCheat = document.getElementById('btn-quiz-cheat');
       btnCheat.textContent = `📜 小抄 (x${state.items.cheat})`;
       btnCheat.disabled = true;
+      pauseQuizTimer(3);
     }
 
     function submitAnswer(chosenIdx) {
