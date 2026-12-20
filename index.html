@@ -8,7 +8,104 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <title>民國教育委員會：懷舊重製版（1,000題無重複完全版）</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script async src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* slowfix: critical title-screen styles (hold layout before async Tailwind arrives; Tailwind takes over once loaded) */
+    .hidden{display:none!important}
+    #app-container{width:100%;max-width:56rem;margin-left:auto;margin-right:auto;padding:.5rem;display:flex;flex-direction:column;flex:1}
+    #screen-title{margin-top:auto;margin-bottom:auto}
+    #screen-title>*+*{margin-top:.75rem}
+    #screen-title .space-y-2\.5>*+*{margin-top:.625rem}
+    #screen-title .space-y-3>*+*{margin-top:.75rem}
+    #screen-title .text-center{text-align:center}
+    #screen-title .flex{display:flex}
+    #screen-title .flex-col{flex-direction:column}
+    #screen-title .flex-wrap{flex-wrap:wrap}
+    #screen-title .items-center{align-items:center}
+    #screen-title .justify-between{justify-content:space-between}
+    #screen-title .justify-center{justify-content:center}
+    #screen-title .grid{display:grid}
+    #screen-title .grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+    #screen-title .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #screen-title .gap-1{gap:.25rem}
+    #screen-title .gap-2{gap:.5rem}
+    #screen-title .gap-2\.5{gap:.625rem}
+    #screen-title .w-full{width:100%}
+    #screen-title .inline-block{display:inline-block}
+    #screen-title .p-3{padding:.75rem}
+    #screen-title .p-3\.5{padding:.875rem}
+    #screen-title .px-1\.5{padding-left:.375rem;padding-right:.375rem}
+    #screen-title .px-2{padding-left:.5rem;padding-right:.5rem}
+    #screen-title .px-3{padding-left:.75rem;padding-right:.75rem}
+    #screen-title .px-10{padding-left:2.5rem;padding-right:2.5rem}
+    #screen-title .py-0\.5{padding-top:.125rem;padding-bottom:.125rem}
+    #screen-title .py-3\.5{padding-top:.875rem;padding-bottom:.875rem}
+    #screen-title .pt-1{padding-top:.25rem}
+    #screen-title .mt-1{margin-top:.25rem}
+    #screen-title .mt-1\.5{margin-top:.375rem}
+    #screen-title .mb-1\.5{margin-bottom:.375rem}
+    #screen-title .font-black{font-weight:900}
+    #screen-title .font-bold{font-weight:700}
+    #screen-title .text-3xl{font-size:1.875rem;line-height:2.25rem}
+    #screen-title .text-xl{font-size:1.25rem;line-height:1.75rem}
+    #screen-title .text-lg{font-size:1.125rem;line-height:1.75rem}
+    #screen-title .text-sm{font-size:.875rem;line-height:1.25rem}
+    #screen-title .text-xs{font-size:.75rem;line-height:1rem}
+    #screen-title .text-\[10px\]{font-size:10px}
+    #screen-title .text-\[11px\]{font-size:11px}
+    #screen-title .leading-tight{line-height:1.25}
+    #screen-title .tracking-wider{letter-spacing:.05em}
+    #screen-title .text-yellow-300{color:#fde047}
+    #screen-title .text-cyan-200{color:#a5f3fc}
+    #screen-title .text-cyan-300{color:#67e8f9}
+    #screen-title .text-emerald-300{color:#6ee7b7}
+    #screen-title .text-slate-200{color:#e2e8f0}
+    #screen-title .text-amber-300{color:#fcd34d}
+    #screen-title .text-black{color:#000}
+    #screen-title .bg-yellow-300{background-color:#fde047}
+    #screen-title .bg-amber-300{background-color:#fcd34d}
+    #screen-title .bg-slate-900\/95{background-color:rgba(15,23,42,.95)}
+    #screen-title .bg-blue-700{background-color:#1d4ed8}
+    #screen-title .bg-cyan-700{background-color:#0e7490}
+    #screen-title .bg-emerald-700{background-color:#047857}
+    #screen-title .bg-indigo-700{background-color:#4338ca}
+    #screen-title .bg-orange-700{background-color:#c2410c}
+    #screen-title .bg-pink-700{background-color:#be185d}
+    #screen-title .bg-purple-700{background-color:#7e22ce}
+    #screen-title .border{border-width:1px;border-style:solid}
+    #screen-title .border-2{border-width:2px;border-style:solid}
+    #screen-title .border-4{border-width:4px;border-style:solid}
+    #screen-title .border-black{border-color:#000}
+    #screen-title .border-yellow-400{border-color:#facc15}
+    #screen-title .border-slate-600{border-color:#475569}
+    #screen-title .rounded{border-radius:.25rem}
+    #screen-title .rounded-xl{border-radius:.75rem}
+    #screen-title .rounded-2xl{border-radius:1rem}
+    #screen-title .rounded-full{border-radius:9999px}
+    #screen-title .opacity-85{opacity:.85}
+    #screen-title .cursor-pointer{cursor:pointer}
+    #screen-title .sticky{position:sticky}
+    #screen-title .bottom-2{bottom:.5rem}
+    #screen-title .z-20{z-index:20}
+    #screen-title .bg-gradient-to-b.from-indigo-900{background-image:linear-gradient(180deg,#312e81,#1e3a8a,#0f172a)}
+    #screen-title .bg-gradient-to-br.from-blue-900{background-image:linear-gradient(135deg,#1e3a8a,#1e1b4b)}
+    #screen-title .bg-gradient-to-br.from-amber-900{background-image:linear-gradient(135deg,#78350f,#0f172a)}
+    #screen-title .bg-gradient-to-r.from-red-600{background-image:linear-gradient(90deg,#dc2626,#fbbf24,#dc2626)}
+    @media (min-width:640px){
+      #screen-title .sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #screen-title .sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+      #screen-title .sm\:text-5xl{font-size:3rem;line-height:1}
+      #screen-title .sm\:text-2xl{font-size:1.5rem;line-height:2rem}
+      #screen-title .sm\:text-xl{font-size:1.25rem;line-height:1.75rem}
+      #screen-title .sm\:text-base{font-size:1rem;line-height:1.5rem}
+      #screen-title .sm\:text-sm{font-size:.875rem;line-height:1.25rem}
+      #screen-title .sm\:text-xs{font-size:.75rem;line-height:1rem}
+      #screen-title .sm\:p-4{padding:1rem}
+      #screen-title .sm\:p-5{padding:1.25rem}
+      #screen-title .sm\:w-auto{width:auto}
+      #screen-title>*+*{margin-top:1rem}
+    }
+  </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -262,6 +359,12 @@
         </button>
       </div>
     </section>
+  <div id="bootTip" style="display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;background:rgba(9,13,22,.96);color:#fde68a;border:1px solid #facc15;border-radius:12px;padding:10px 16px;font-size:14px;max-width:88vw;text-align:center">&#9203; Main program is still downloading (slow network may take a minute or two) - please tap again shortly</div>
+  <script>
+  // slowfix: catch title buttons before the main program finishes downloading; real functions override these stubs once loaded
+  (function(){["selectMode","insertCoinAndStart"].forEach(function(n){if(typeof window[n]!=="function"){window[n]=function(){var t=document.getElementById("bootTip");if(t)t.style.display="block";};}});})();
+  </script>
+
 
     <!-- ======================================================================
          畫面 2：16格大富翁棋盤與狀態 HUD 主畫面 (#screen-game)
