@@ -1,5 +1,5 @@
 // 民國教育委員會：懷舊重製版（1,000題無重複完全版） — 離線快取
-const CACHE_NAME = 'minguo-quiz-v5';
+const CACHE_NAME = 'minguo-quiz-v6';
 const NAV_TIMEOUT_MS = 2500;
 // v5: with no cache at all, also cap the network wait; on timeout serve a waiting page
 // (auto-retries) while the real download continues in the background into the cache.
@@ -14,9 +14,7 @@ const FALLBACK_HTML = '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="
   + '<script>setTimeout(function(){location.reload();},45000);</' + 'script></body></html>';
 const CORE_ASSETS = ['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then(async (cache) => { await cache.addAll(CORE_ASSETS); // 外部 CDN 一併預快取，離線首次開啟版面才不會跑掉（失敗不影響安裝）
-        try { await cache.add('https://cdn.tailwindcss.com'); } catch (e) {}
-        try { await cache.add('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap'); } catch (e) {}
+  event.waitUntil(caches.open(CACHE_NAME).then(async (cache) => { await cache.addAll(CORE_ASSETS); // 樣式已全內嵌於 index.html，無外部 CDN 需預快取
       }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (event) => {
