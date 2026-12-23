@@ -1,5 +1,5 @@
 // 民國教育委員會：懷舊重製版（1,000題無重複完全版） — 離線快取
-const CACHE_NAME = 'minguo-quiz-v8';
+const CACHE_NAME = 'minguo-quiz-v9';
 const NAV_TIMEOUT_MS = 2500;
 // v5: with no cache at all, also cap the network wait; on timeout serve a waiting page
 // (auto-retries) while the real download continues in the background into the cache.

@@ -971,15 +971,46 @@
         renderCharacterCards();
         if (isGameInProgress()) { renderBoard(); updateHUD(); }
         if (state.currentBystander) setBystanderAvatar(state.currentBystander);
+        // 結算畫面已顯示時頭像才到齊:證書頭像同步換圖
+        if (!document.getElementById('screen-gameover').classList.contains('hidden')) {
+          const ch = CHARACTERS.find(c => c.id === state.charId) || CHARACTERS[0];
+          document.getElementById('cert-player').innerHTML = avatarHtml(ch.id, 'cert-avatar', ch.faces.happy) + ch.name;
+        }
       } catch (e) {}
     };
+    // 音效/CRT 開關持久化(重整/PWA重開維持使用者設定)
+    function saveSettings() {
+      try {
+        localStorage.setItem('minguo_settings', JSON.stringify({
+          sound: sfx.enabled,
+          crt: !document.getElementById('crt-layer').classList.contains('hidden')
+        }));
+      } catch (e) {}
+    }
+    function applySettings() {
+      try {
+        const raw = localStorage.getItem('minguo_settings');
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg && cfg.sound === false) {
+          sfx.enabled = false;
+          document.getElementById('btn-sound-toggle').textContent = '🔇 靜音';
+        }
+        if (cfg && cfg.crt === false) {
+          document.getElementById('crt-layer').classList.add('hidden');
+        }
+      } catch (e) {}
+    }
+    applySettings();
     function toggleSound() {
       sfx.enabled = !sfx.enabled;
       document.getElementById('btn-sound-toggle').textContent = sfx.enabled ? '🔊 音效' : '🔇 靜音';
+      saveSettings();
       if (sfx.enabled) sfx.click();
     }
     function toggleCRT() {
       document.getElementById('crt-layer').classList.toggle('hidden');
+      saveSettings();
       sfx.click();
     }
 
@@ -2001,6 +2032,7 @@
       document.getElementById('screen-gameover').classList.add('hidden');
       document.getElementById('screen-game').classList.remove('hidden');
 
+      unlockRank(cfg.stages[0].rank); // 首階徽章:開局即已到達,避免全破仍缺第一格
       renderBoard();
       updateHUD('confident', '準備出發！');
       setEventTicker(`🪙 投幣成功！目前階段【${cfg.stages[0].rank}】，累積 ${cfg.stages[0].threshold} 分即可進入【${cfg.stages[0].examName}】！`);
@@ -2514,7 +2546,6 @@
         state.totalCorrect++;
         state.combo++;
         sfx.correct(); buzz(45);
-        updateHUD('happy', '答對歡呼！');
 
         if (state.exam.active) {
           state.exam.correctNum++;
@@ -2532,6 +2563,7 @@
           feedbackEl.textContent = `⭕ 答對了！階段積分 +${earned} 分！${doubleMult === 2 ? '（✨雙倍積分生效！）' : ''}`;
           setEventTicker(`⭕ 答對【${quiz.cat}】考題（${quiz.uid}），獲得 +${earned} 分！`);
         }
+        updateHUD('happy', '答對歡呼！'); // 加分/雙倍消耗後再同步 HUD,進度條與總分即時正確
       } else {
         state.combo = 0;
         state.doubleNextScore = false;
@@ -2958,42 +2990,62 @@
       });
     }
 
-    function unlockRank(rank) {
-      try {
-        const raw = localStorage.getItem('minguo_1000_records');
-        const data = raw ? JSON.parse(raw) : { leaderboard: [], unlockedRanks: [] };
-        if (!Array.isArray(data.unlockedRanks)) data.unlockedRanks = [];
-        if (!data.unlockedRanks.includes(rank)) {
-          data.unlockedRanks.push(rank);
-          localStorage.setItem('minguo_1000_records', JSON.stringify(data));
-        }
-      } catch (e) {}
-    }
-
-    function saveGameRecord(record) {
-      try {
-        const raw = localStorage.getItem('minguo_1000_records');
-        const data = raw ? JSON.parse(raw) : { leaderboard: [], unlockedRanks: [] };
-
-        data.leaderboard.push(record);
-        data.leaderboard.sort((a, b) => b.score - a.score);
-        data.leaderboard = data.leaderboard.slice(0, 5);
-
-        if (!data.unlockedRanks.includes(record.rank)) {
-          data.unlockedRanks.push(record.rank);
-        }
-
-        localStorage.setItem('minguo_1000_records', JSON.stringify(data));
-      } catch (e) {}
-    }
-
-    function openRecordsModal() {
-      sfx.click();
-      let data = { leaderboard: [], unlockedRanks: [] };
+    // 紀錄讀取正規化:損壞 JSON/舊格式缺欄位/型別錯誤一律修復成合法結構,
+    // 避免獎狀榜開不了、或結算紀錄永久寫不進去
+    function loadRecordsData() {
+      let data = null;
       try {
         const raw = localStorage.getItem('minguo_1000_records');
         if (raw) data = JSON.parse(raw);
-      } catch (e) {}
+      } catch (e) { data = null; }
+      if (!data || typeof data !== 'object' || Array.isArray(data)) data = {};
+      if (!Array.isArray(data.leaderboard)) data.leaderboard = [];
+      data.leaderboard = data.leaderboard
+        .filter(r => r && typeof r === 'object')
+        .map(r => ({
+          player: String(r.player || '—'),
+          rank: String(r.rank || '—'),
+          score: Number(r.score) || 0,
+          grade: String(r.grade || '-')
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+      if (!Array.isArray(data.unlockedRanks)) data.unlockedRanks = [];
+      data.unlockedRanks = data.unlockedRanks.filter(r => typeof r === 'string');
+      return data;
+    }
+    function storeRecordsData(data) {
+      try { localStorage.setItem('minguo_1000_records', JSON.stringify(data)); } catch (e) {}
+    }
+    function escHtml(t) {
+      return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function unlockRank(rank) {
+      const data = loadRecordsData();
+      if (!data.unlockedRanks.includes(rank)) data.unlockedRanks.push(rank);
+      storeRecordsData(data); // 一併把修復後的格式寫回
+    }
+
+    function saveGameRecord(record) {
+      const data = loadRecordsData();
+      data.leaderboard.push(record);
+      data.leaderboard.sort((a, b) => b.score - a.score);
+      data.leaderboard = data.leaderboard.slice(0, 5);
+      if (!data.unlockedRanks.includes(record.rank)) {
+        data.unlockedRanks.push(record.rank);
+      }
+      storeRecordsData(data);
+    }
+
+    function openRecordsModal() {
+      // 回合進行中(移動/待發事件)不開獎狀榜,避免落點答題/小遊戲被遮住在底下計時
+      if (isGameInProgress() && state.isActionLocked) {
+        showToast('⏳ 回合進行中，完成這一格後再看獎狀榜！');
+        return;
+      }
+      sfx.click();
+      const data = loadRecordsData();
 
       const allRanks = [
         ...MODE_CONFIG.edu.stages.map(s => s.rank),
@@ -3016,10 +3068,10 @@
           <div class="bg-slate-800 p-2.5 rounded-lg border border-slate-600 flex items-center justify-between">
             <div>
               <span class="text-yellow-300 font-black mr-1.5">#${idx + 1}</span>
-              <span class="font-black text-white">${item.player}</span>
-              <span class="text-slate-400 ml-1">(${item.rank})</span>
+              <span class="font-black text-white">${escHtml(item.player)}</span>
+              <span class="text-slate-400 ml-1">(${escHtml(item.rank)})</span>
             </div>
-            <div class="font-black text-emerald-300">${item.score.toLocaleString()} 分 [${item.grade}]</div>
+            <div class="font-black text-emerald-300">${item.score.toLocaleString()} 分 [${escHtml(item.grade)}]</div>
           </div>
         `).join('');
       }
@@ -3042,13 +3094,16 @@
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('📋 證書戰績已複製，快貼給朋友炫耀吧！');
-      } catch (e) {
-        showToast('📋 複製完成！');
-      }
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
       document.body.removeChild(ta);
+      if (copied) {
+        showToast('📋 證書戰績已複製，快貼給朋友炫耀吧！');
+      } else {
+        // 自動複製被瀏覽器擋下時給手動複製視窗,不誤報成功
+        try { window.prompt('自動複製失敗，請複製以下戰績文字：', text); } catch (e) {}
+        showToast('📋 請在彈出視窗複製戰績文字！');
+      }
     }
 
     function resetToTitle() {
@@ -3092,8 +3147,7 @@
     function renderBestRecord() {
       const el = document.getElementById('best-record');
       if (!el) return;
-      let data = { leaderboard: [], unlockedRanks: [] };
-      try { const raw = localStorage.getItem('minguo_1000_records'); if (raw) data = JSON.parse(raw); } catch (e) {}
+      const data = loadRecordsData();
       if (data.leaderboard && data.leaderboard.length) {
         const top = data.leaderboard[0];
         el.textContent = `🏆 最佳紀錄：${top.rank}・${top.score.toLocaleString()} 分（${top.grade} 級・${top.player}）`;
