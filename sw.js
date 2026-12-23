@@ -1,5 +1,5 @@
 // 民國教育委員會：懷舊重製版（1,000題無重複完全版） — 離線快取
-const CACHE_NAME = 'minguo-quiz-v7';
+const CACHE_NAME = 'minguo-quiz-v8';
 const NAV_TIMEOUT_MS = 2500;
 // v5: with no cache at all, also cap the network wait; on timeout serve a waiting page
 // (auto-retries) while the real download continues in the background into the cache.
@@ -12,7 +12,7 @@ const FALLBACK_HTML = '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="
   + '<button onclick="location.reload()" style="margin-top:10px;background:#dc2626;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:15px">重新載入</button>'
   + '<p style="font-size:12px;color:#94a3b8;margin-top:14px">若已連上穩定 Wi-Fi，請稍候片刻再試。</p></div>'
   + '<script>setTimeout(function(){location.reload();},45000);</' + 'script></body></html>';
-const CORE_ASSETS = ['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const CORE_ASSETS = ['./','./index.html','./manifest.webmanifest','./icon.svg','./assets.js'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then(async (cache) => { await cache.addAll(CORE_ASSETS); // 樣式已全內嵌於 index.html，無外部 CDN 需預快取
       }).then(() => self.skipWaiting()));
